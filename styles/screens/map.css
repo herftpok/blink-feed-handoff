@@ -1,0 +1,285 @@
+/* Экран „карта“ – референс Map/map_with_ui.png, фон – Map/map_background.png */
+
+.map {
+  background: var(--color-map-land);
+}
+
+.map__canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.map__tiles {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  pointer-events: none;
+}
+
+.map__pins .pin {
+  left: calc(var(--x) * 1px);
+  top: calc(var(--y) * 1px);
+}
+
+/* Шапка: город, время и погода, плашка шагов */
+.map__header {
+  position: absolute;
+  top: calc(var(--safe-top) + 6.5px);
+  left: var(--gutter);
+  z-index: 5;
+  color: var(--color-text-on-map);
+  pointer-events: none;
+}
+
+.map__city {
+  font: var(--type-city);
+  letter-spacing: var(--tracking-city);
+  text-decoration: underline;
+  text-decoration-thickness: 3.5px;
+  text-underline-offset: 4px;
+}
+
+.map__weather {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 9px;
+  font: var(--type-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.map__weather-temp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-chip {
+  --press-scale: var(--press-scale-wide);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 8px 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-map-chip);
+  box-shadow: var(--shadow-map-chip);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+          backdrop-filter: blur(var(--blur-glass));
+  color: var(--color-text-on-map);
+  font: var(--type-map-chip);
+  pointer-events: auto;
+}
+
+.map__steps {
+  margin-top: 11.4px;
+}
+
+
+/* Плашка „что-то идёт прямо сейчас“: live-точка и текст потолще, цифры табличные –
+   время трансляции у друга в шапке и над твоим пином */
+.map-chip--live {
+  gap: var(--space-6);
+  padding: 0 var(--space-12) 0 var(--space-10);
+  font: var(--type-map-chip-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.map-chip .icon {
+  --icon-size: 16px;
+}
+
+/* Правый тулбар: места, пространства, игры */
+.map__tools {
+  position: absolute;
+  top: calc(var(--safe-top) + 13px);
+  right: var(--gutter);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Нижний ряд над таб-баром: „мой мир“ и „где я“ */
+.map__actions {
+  position: absolute;
+  left: 0;
+  right: var(--gutter);
+  bottom: calc(var(--safe-bottom) + 80px);
+  z-index: 5;
+  height: 40px;
+}
+
+.map-button {
+  --press-scale: var(--press-scale-wide);
+  position: absolute;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  border-radius: var(--radius-16);
+  background: var(--color-map-button-light);
+  box-shadow: var(--shadow-map-chip);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+          backdrop-filter: blur(var(--blur-glass));
+  color: var(--color-text-on-map);
+  font: var(--type-map-button);
+}
+
+/* карта светлая: белое кольцо фокуса на белом стекле не видно – на карте оно чёрное */
+.map-button:focus-visible,
+.map-chip:focus-visible,
+.pin-actions__item:focus-visible {
+  outline-color: var(--color-text-on-map);
+}
+
+.map-button--world {
+  left: calc(50% - 60px);                         /* 135 pt на холсте 390 */
+  justify-content: flex-start;
+  gap: 7.3px;
+  width: 125px;
+  padding-left: 12px;
+}
+
+.map-button--world .icon {
+  --icon-size: 24px;
+}
+
+.map-button--locate {
+  right: 0;
+  width: 53px;
+}
+
+.map-button--locate .icon {
+  --icon-size: 23px;
+}
+
+/* Кнопка меняет смысл на месте: две иконки лежат друг на друге, класс .is-alt меняет их.
+   „где я“ → „поделиться“, пока карта держит тебя в центре (features/geo-share, вариант Б) */
+.map-button__icon {
+  transition:
+    opacity var(--duration-state) ease,
+    transform var(--duration-screen) var(--ease-emphasized);
+}
+
+.map-button__icon--alt {
+  position: absolute;
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.map-button.is-alt .map-button__icon:not(.map-button__icon--alt) {
+  opacity: 0;
+  transform: scale(0.5);
+}
+
+.map-button.is-alt .map-button__icon--alt {
+  opacity: 1;
+  transform: none;
+}
+
+/* Кнопки над своим пином – способы поделиться собой: как плитки „добавить с помощью“
+   (54, r20, иконка 24 над подписью 12/500), только в стекле карты – полупрозрачном, с блюром,
+   как плашка шагов. Скругление вложено: стекло r24, кнопки на 4 от края – r20.
+   Колонки равные – по самой широкой подписи, но не уже 90: „скопировано“ помещается с полями,
+   ширина стекла при смене подписи не прыгает (features/geo-share, варианты А и В) */
+.pin-actions {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  width: max-content;
+  padding: var(--space-4);
+  border-radius: var(--radius-24);
+  background: var(--color-map-chip);
+  box-shadow: var(--shadow-map-chip);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+          backdrop-filter: blur(var(--blur-glass));
+}
+
+.pin-actions__item {
+  --press-scale: var(--press-scale-button);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;                                       /* как у плитки .add-tile */
+  min-width: 90px;
+  height: 54px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-20);
+  color: var(--color-text-on-map);
+  font: var(--type-tile);
+  font-variant-numeric: tabular-nums;             /* „ещё 14:32“ у „гео“ не дрожит */
+  white-space: nowrap;
+}
+
+/* разделитель между кнопками: тонкая серая полоска, почти незаметная и не на всю высоту */
+.pin-actions__item + .pin-actions__item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 20px;
+  background: var(--color-divider-on-map);
+  transform: translate(-50%, -50%);
+}
+
+.pin-actions__item .icon {
+  --icon-size: 24px;
+}
+
+.pin-actions__art {
+  position: relative;
+  width: 24px;
+  height: 24px;
+}
+
+/* кольцо live-точки – цвета стекла */
+.pin-actions__live {
+  --live-dot-ring: var(--color-text);
+}
+
+/* Одна кнопка вместо трёх: иконка слева от надписи, как „мой мир“ (вариант В) */
+.pin-actions--single .pin-actions__item {
+  flex-direction: row;
+  gap: var(--space-8);
+  min-width: 0;
+  height: 40px;
+  padding: 0 var(--space-14) 0 var(--space-10);
+  font: var(--type-map-button);
+}
+
+.pin-actions--single .icon {
+  --icon-size: 22px;
+}
+
+.pin-actions__qr {
+  width: 24px;
+  height: 24px;
+}
+
+.map__saved-zone {
+  position: absolute;
+  left: 74%;
+  top: 67%;
+  transform: translate(-50%, -100%);
+  display: grid;
+  justify-items: center;
+  max-width: 32%;
+  text-decoration: none;
+}
+.map__saved-zone[hidden] { display: none; }
+.map__saved-zone img { width: 46px; height: 46px; object-fit: contain; }
+.map__saved-zone span {
+  background: var(--color-map-button); color: var(--color-text);
+  border-radius: var(--radius-pill); padding: 4px 9px;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.map__actions a { text-decoration: none; }

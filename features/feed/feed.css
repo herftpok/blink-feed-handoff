@@ -1,0 +1,3311 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Лента, второй круг. Четыре формы модулей чередуются, разделяет их только
+   воздух 32 и разная форма – без линий, плашек дня и точек:
+   пост (колонка аватара, как в Threads) · карточка гекса на всю ширину ·
+   карусель от края до края · строка .row. «Новое» – время розовым.
+   Сцена модуля играет, когда он вошёл в экран (feed.js → watch()).
+   Карта – styles/screens/map.css, общие компоненты – ../../styles.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Стенд (в продукт не идёт) ───────────────────────────────────────── */
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 100dvh;
+  padding: var(--space-16) var(--space-24);
+}
+
+.stage__head { text-align: center; }
+.stage__title { font: var(--type-section-title); }
+
+.stage__lead {
+  margin-top: var(--space-4);
+  font: var(--type-distance);
+  color: var(--color-text-muted);
+}
+
+.stage__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-24);
+  zoom: var(--stage-zoom, 1);          /* телефон целиком в окне: feed.js → fit() */
+}
+
+.stage .device {
+  min-height: 0;
+  padding: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: 320px;
+  padding-top: var(--space-8);
+}
+
+/* ?solo=1: пульта нет, сбоку – виды карточек и данные с бэка; высота – по телефону, прокрутка своя */
+.spec { display: none; }
+
+.stage--solo .panel { display: none; }
+
+.stage--solo .spec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  width: 360px;
+  max-height: 860px;                     /* высота телефона на стенде */
+  padding: var(--space-8) var(--space-8) var(--space-24) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.spec__head { font: var(--type-section-title); }
+
+.spec__lead {
+  margin-top: calc(-1 * var(--space-12));
+  font: var(--type-distance);
+  color: var(--color-text-muted);
+}
+
+.spec__card {
+  padding: var(--space-14) var(--space-16);
+  border: 1px solid var(--color-chip-border);
+  border-radius: var(--radius-20);
+  background: var(--color-chip-fill);
+}
+
+.spec__title { font: var(--type-friend-name); color: var(--color-text); }
+
+.spec__example {
+  margin-top: var(--space-2);
+  font: var(--type-distance);
+  color: var(--color-pink);
+}
+
+.spec__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-8) 0 0;
+  padding-left: var(--space-16);
+  font: var(--type-distance);
+  color: var(--color-text-secondary);
+  list-style: disc;
+}
+
+.panel__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.panel__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.panel__row > .panel__button {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel__button {
+  --press-scale: var(--press-scale-wide);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: var(--space-4) var(--space-8);
+  border: 1px solid var(--color-chip-border);
+  border-radius: var(--radius-12);
+  background: var(--color-chip-fill);
+  color: var(--color-text-secondary);
+  font: var(--type-map-chip);
+}
+
+.panel__button[aria-checked="true"],
+.panel__button[aria-pressed="true"] {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .panel__button:hover {
+    border-color: var(--color-text-dim);
+    color: var(--color-text);
+  }
+}
+
+@media (max-width: 480px) {
+  .stage { display: block; padding: 0; }
+  .stage__body { display: block; }
+  .stage__head,
+  .panel,
+  .stage--solo .spec { display: none; }   /* на телефоне – только лента */
+}
+
+/* ── Вход на карте ───────────────────────────────────────────────────── */
+
+/* Кнопка 44: фото-сквиркл 28 из свежего события, на углу – розовая звезда с числом новых */
+.feed-entry {
+  position: relative;
+}
+
+.feed-entry__photo {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-squircle);
+  object-fit: cover;
+  background: var(--color-surface-raised);
+}
+
+.feed-entry__star {
+  --badge-size: 34px;
+  position: absolute;
+  top: -12px;
+  right: -12px;
+}
+
+/* После нажатия на разгон, встречу или гекс – назад на карту, к месту события */
+.feed-map-pin {
+  position: absolute;
+  left: 170px;
+  top: 380px;
+}
+
+.feed-map-area {
+  position: absolute;
+  left: 110px;
+  top: 300px;
+  width: 171px;
+  height: 164px;
+}
+
+/* ── Экран ───────────────────────────────────────────────────────────── */
+
+.feed {
+  --feed-head-h: 112px;
+  --hex-w: 358px;                      /* карточка гекса: hex/card.hex.png 1074×768 @3x */
+  --hex-h: 256px;
+}
+
+.feed__head {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  height: var(--feed-head-h);
+  padding: calc(var(--safe-top) + 6px) var(--gutter) var(--space-12);
+  background: var(--color-bg);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--duration-state) ease;
+}
+
+/* единственная линия ленты – под закреплённой шапкой, когда лента прокручена (как в хабе маркета) */
+.feed__head.is-stuck {
+  border-bottom-color: var(--color-surface-raised);
+}
+
+.feed__scroll {
+  padding-top: calc(var(--feed-head-h) + var(--space-12));
+  padding-bottom: calc(var(--space-32) + var(--safe-bottom, 0px));
+}
+
+.feed__list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Пилюля «3 новых»: пришло, пока лента открыта */
+.feed__fresh {
+  position: absolute;
+  top: calc(var(--feed-head-h) + var(--space-8));
+  left: 50%;
+  z-index: 4;
+  padding: var(--space-8) var(--space-16);
+  border: 1px solid var(--color-tabbar-border);
+  border-radius: var(--radius-24);
+  background: var(--color-tabbar);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+          backdrop-filter: blur(var(--blur-glass));
+  font: var(--type-caption);
+  color: var(--color-text);
+  transform: translateX(-50%);
+  animation: feed-fresh var(--duration-screen) var(--ease-emphasized) both;
+}
+
+.feed__fresh[hidden] { display: none; }
+
+@keyframes feed-fresh {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+}
+
+/* ── Вариант А: лента по приёмам Threads ────────────────────────────
+   Без карточек и линий. Пост – сетка: колонка аватара 36 (поле 16 + 36 + зазор 12 = текст с x 64),
+   справа фраза события. Посты разделяют воздух 32, разная форма соседей и атмосферные пятна
+   у личных событий. Значения ниже – фичевые, в дизайн-систему не вносятся */
+
+.feed {
+  --feed-avatar: 36px;                 /* аватар поста – как в Threads; колонка текста 310 на 390 */
+  --feed-col: calc(var(--gutter) + var(--feed-avatar) + var(--space-12));   /* x 64 – начало текста и медиа */
+  --feed-spot-blur: 48px;              /* размытие цветных пятен: форма не читается, остаётся цвет */
+  --feed-ride-h: 300px;                /* разгон от края до края */
+  --feed-meet-h: 220px;                /* остров карты встречи */
+  --mag-radius: 56px;                  /* сквиркл журнала (вариант Б) */
+  --feed-photo-shade: rgba(0, 0, 0, 0.75);                                   /* низ фото чекина в журнале */
+  --feed-note-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35);   /* записка поверх записки */
+  --feed-note-shadow-soft: 0 6px 14px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.feed__list > * + * {
+  margin-top: var(--space-32);
+}
+
+.feed-post {
+  position: relative;
+  isolation: isolate;                  /* пятна – под контентом поста, но над фоном экрана */
+}
+
+.feed-post__grid {
+  display: grid;
+  grid-template-columns: var(--feed-avatar) minmax(0, 1fr);
+  column-gap: var(--space-12);
+  padding: 0 var(--gutter);
+}
+
+.feed-post__grid--foot {
+  margin-top: var(--space-8);
+}
+
+.feed-post__avatar {
+  --avatar-size: var(--feed-avatar);
+  width: var(--feed-avatar);
+  height: var(--feed-avatar);
+  margin-top: 2px;
+}
+
+.feed-post__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.feed-post__text {
+  display: block;
+  margin: 0;
+  font: var(--type-item-text);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.feed-nick {
+  font: var(--type-friend-name);
+  color: var(--color-text);
+}
+
+/* длинный ник не рвёт фразу: обрезается сам */
+.feed-post__text .feed-nick {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.feed-time {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.feed-time.is-new { color: var(--color-pink); }
+
+.feed-request__ago { margin-left: var(--space-8); }   /* время отдельным словом, без точки-разделителя */
+
+.feed-time--live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-online-glow);
+}
+
+.feed-post__pad {
+  padding: 0 var(--gutter);
+}
+
+.feed-post__under {
+  padding: var(--space-8) var(--gutter) 0;
+}
+
+/* ── Ряд действий: стикеры 24 без подложек, справа «написать» ───── */
+
+.feed-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  margin-top: var(--space-4);
+}
+
+.feed-actions__react {
+  display: flex;
+  margin-left: calc(-1 * var(--space-10));
+}
+
+.feed-react {
+  --press-scale: var(--press-scale-small);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;                          /* зона нажатия 44 × 36 */
+  height: 36px;
+}
+
+.feed-react img {
+  width: 24px;
+  height: 24px;
+  opacity: 0.55;
+  transition: opacity var(--duration-state) ease, transform var(--duration-press) ease;
+}
+
+/* нажатое ярче ненажатого */
+.feed-react.is-on img {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.feed-react__count {
+  position: absolute;
+  left: 30px;
+  top: 2px;
+  font: var(--sticker-number-font);
+  font-size: 13px;
+  color: var(--color-text);
+  text-shadow: var(--outline-number-black-3);
+}
+
+.feed-act {
+  --press-scale: var(--press-scale-small);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  min-width: 44px;
+  height: 36px;
+  color: var(--color-text);
+}
+
+.feed-act .icon { --icon-size: 20px; }
+
+.feed-act--text {
+  justify-content: flex-start;
+  font: var(--type-button-compact);
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
+}
+
+.feed-act--text .icon { --icon-size: 16px; }
+
+.feed-post__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.feed-want {
+  --press-scale: var(--press-scale-button);
+  height: 32px;
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-12);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-button-compact);
+  letter-spacing: var(--tracking-button);
+  white-space: nowrap;
+}
+
+.feed-want:active { background: var(--color-button-pressed); }
+
+.feed-price {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font: var(--type-friend-name);
+}
+
+.feed-price img {
+  width: 20px;
+  height: 20px;
+}
+
+/* стикер реакции летит в пин сцены (feed.js → react) */
+.feed-fly {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 6;
+  width: 44px;
+  height: 36px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ── Цветные пятна: атмосфера за контентом, растворяется в чёрном ─ */
+
+.feed-spot {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(var(--feed-spot-blur));
+  pointer-events: none;
+  transition: opacity var(--duration-screen) ease;
+}
+
+.feed-spot--pink {
+  left: 50%;
+  top: -8px;
+  width: 280px;
+  height: 200px;
+  background: var(--color-pink);
+  opacity: 0.45;
+  transform: translateX(-50%);
+}
+
+.feed-spot--corner {
+  left: -60px;
+  top: -40px;
+  width: 220px;
+  height: 140px;
+  transform: none;
+  opacity: 0.35;
+}
+
+.feed-spot--market {
+  inset: -24px;
+  background: var(--gradient-market-text);
+  opacity: 0.35;
+}
+
+.feed-spot--theme {
+  left: -40px;
+  top: -30px;
+  width: 260px;
+  height: 180px;
+  background: url("../../assets/profile/theme-glow.webp") center / cover;
+  opacity: 0.6;
+}
+
+[data-done] .feed-spot { opacity: 0; }
+
+/* ── Разгон: тёмная сцена от края до края, число и фраза поверх ─── */
+
+.feed-ride-post {
+  --press-scale: 0.99;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--feed-ride-h);
+  overflow: hidden;
+  background: var(--color-bg);
+  text-align: left;
+}
+
+.feed-ride {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* сцена уходит в чёрный сверху на 32 и снизу на 140 – по просьбе: затемнение сцены, не плашка */
+.feed-ride-post .feed-ride {
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 32px, #000 calc(100% - 140px), rgba(0, 0, 0, 0.25) 100%);
+          mask: linear-gradient(180deg, transparent 0, #000 32px, #000 calc(100% - 140px), rgba(0, 0, 0, 0.25) 100%);
+}
+
+.feed-ride__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.feed-ride__pin {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 58%);
+  width: 0;
+  height: 0;
+}
+
+.feed-ride__pin .pin {
+  left: 0;
+  top: 0;
+}
+
+/* число скорости пульсирует при погоне – как #traveller в tracks.css */
+.feed-ride__pin .pin__time-value {
+  transform-origin: 50% 100%;
+  transform: scale(var(--speed-scale, 1));
+}
+
+.feed-ride-post__over {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  pointer-events: none;
+}
+
+.feed-ride-post__speed {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-6);
+  font: var(--type-pack-hero);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  transform-origin: 0 100%;
+}
+
+.feed-ride-post__unit {
+  font: var(--type-label);
+  color: var(--color-text-secondary);
+}
+
+/* число дошло до события – один «стук» */
+.feed--motion .is-hit ~ .feed-ride-post__over .feed-ride-post__speed {
+  animation: feed-knock var(--duration-screen) var(--ease-emphasized);
+}
+
+@keyframes feed-knock {
+  50% { transform: scale(1.12); }
+}
+
+.feed-ride-post__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.feed-ride-post__who .feed-post__avatar { margin-top: 0; flex-shrink: 0; }
+
+.feed-ride-post__who .feed-post__text {
+  min-width: 0;
+  color: var(--color-text-secondary);
+}
+
+.feed-post--speed .feed-actions { margin-top: 0; }
+
+/* ── Покупка: окно в колонке текста, пятно маркета за ним ───────── */
+
+.feed-post__media {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  width: calc(100% - var(--feed-col) - var(--gutter));   /* кнопка сама не тянется */
+  margin: var(--space-8) var(--gutter) 0 var(--feed-col);
+  text-align: left;
+}
+
+.feed-buy {
+  position: relative;
+  display: block;
+}
+
+.feed-buy__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* хвост: окно 310 × 174, карта едет влево, пин с прикреплённым хвостом */
+.feed-buy--tail {
+  height: 174px;
+  overflow: hidden;
+  border-radius: var(--radius-16);
+}
+
+.feed-buy--tail .feed-buy__map {
+  width: 140%;
+  max-width: none;
+}
+
+.feed--motion .is-live .feed-buy--tail .feed-buy__map {
+  animation: feed-drift 9s linear infinite alternate;
+}
+
+@keyframes feed-drift {
+  to { transform: translateX(-28%); }
+}
+
+.feed-buy__rider {
+  position: absolute;
+  left: 62%;
+  top: 72%;
+  width: 0;
+  height: 0;
+  transform: scale(1.5);
+}
+
+/* .mw-rider – разметка маркета недели (features/market-week/market-week.css): хвост в крыле
+   с центром в центре кадра 52, правый край заходит под кадр, качается вокруг точки крепления */
+.mw-rider { position: absolute; width: 0; height: 0; }
+.mw-rider .pin { left: 0; top: 0; }
+.mw-rider .pin__motion { display: none; }
+
+.mw-rider__wing {
+  position: absolute;
+  left: 0;
+  top: -26px;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--heading, 0deg));
+}
+
+.mw-rider__tail {
+  position: absolute;
+  right: -8px;
+  top: -28px;
+  width: auto;
+  max-width: none;
+  height: 56px;
+  transform-origin: 100% 50%;
+  pointer-events: none;
+}
+
+.feed--motion .is-live .mw-rider__tail {
+  animation: mw-tail 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes mw-tail {
+  from { transform: rotate(-4deg) scaleX(0.94); }
+  to   { transform: rotate(4deg) scaleX(1.05); }
+}
+
+/* стикер: квадратное окно 232, бросок в твой пин; товар наклеен на правый край и выходит за него */
+.feed-buy--sticker {
+  width: 232px;
+  height: 232px;
+}
+
+.feed-buy__window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-16);
+}
+
+.feed-buy__item {
+  position: absolute;
+  right: -32px;
+  top: -14px;
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 6px 10px var(--color-glass-button));
+}
+
+.feed-throw__pin {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 0;
+  height: 0;
+}
+
+.feed-throw__pin .pin { left: 0; top: 0; }
+
+.feed-throw__sticker {
+  position: absolute;
+  left: calc(50% - 32px);
+  top: calc(58% - 58px);
+  width: 64px;
+  opacity: 0;
+}
+
+.feed--motion .is-live .feed-throw__sticker {
+  animation: feed-throw 2.6s linear calc(var(--k) * 0.16s) infinite;
+}
+
+.feed--motion .is-live .feed-throw__pin {
+  animation: feed-hit 2.6s 0.5s infinite;
+}
+
+/* без движения – один стикер у пина */
+.feed-throw__sticker:first-of-type {
+  opacity: 1;
+  transform: translate(40px, 30px) scale(0.7) rotate(-8deg);
+}
+
+@keyframes feed-throw {
+  0% { opacity: 1; transform: translate(90px, 120px) scale(1); }
+  18% { transform: translate(60px, 50px) scale(0.6); }
+  34% { opacity: 0.85; transform: translate(0, 10px) scale(0.3); }
+  36%, 100% { opacity: 0; transform: translate(0, 10px) scale(0.3); }
+}
+
+@keyframes feed-hit {
+  0%, 2% { transform: scale(1); }
+  4% { transform: scale(0.94); }
+  8%, 100% { transform: scale(1); }
+}
+
+/* наклейка – верх профиля купившего на свечении темы, без окна, от края до края */
+.feed-post__media--gift {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.feed-buy--gift {
+  height: 220px;
+  background: url("../../assets/profile/theme-glow.webp") center top / 100% 100% no-repeat;
+}
+
+.feed-pf {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 0;
+  height: 0;
+}
+
+.feed-pf > * {
+  position: absolute;
+  max-width: none;
+}
+
+.feed-pf__me {
+  left: -66px;
+  top: -96px;
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+}
+
+.feed-pf__rim {
+  left: -70px;
+  top: -100px;
+  width: 140px;
+}
+
+.feed-pf__nick {
+  left: 0;
+  top: 26px;
+  display: inline-flex;
+  align-items: center;
+  height: 41px;
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--gradient-chip-light);
+  box-shadow: var(--shadow-chip);
+  color: var(--color-text-on-chip);
+  font: var(--type-username);
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.feed-pf__slot {
+  --icon-size: 28px;
+  left: calc(var(--x) * 1px - 14px);
+  top: calc(var(--y) * 1px - 14px);
+  color: var(--color-text);
+  opacity: 0.4;
+}
+
+.feed-pf__new {
+  left: 66px;
+  top: -112px;
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+
+.feed--motion .is-in .feed-pf__new {
+  animation: feed-land 0.5s var(--ease-emphasized) 0.3s both, feed-float 3.2s ease-in-out 0.8s infinite alternate;
+}
+
+@keyframes feed-land {
+  from { opacity: 0; transform: scale(1.6) rotate(-14deg); }
+}
+
+@keyframes feed-float {
+  from { transform: translateY(0) rotate(-2deg); }
+  to { transform: translateY(-5px) rotate(2deg); }
+}
+
+/* стиль карты: два снимка в белых рамках – обычная карта и поверх купленный стиль */
+.feed-buy--style {
+  height: 210px;
+}
+
+.feed-snap {
+  position: absolute;
+  display: block;
+  padding: var(--space-6);
+  border-radius: var(--radius-20);
+  background: var(--color-text);
+  box-shadow: var(--shadow-chip);
+}
+
+.feed-snap > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-14);     /* 20 − 6 */
+  object-fit: cover;
+}
+
+.feed-snap--under {
+  left: 0;
+  top: 18px;
+  width: 196px;
+  height: 150px;
+  transform: rotate(-5deg);
+}
+
+.feed-snap--over {
+  right: 0;
+  top: 8px;
+  width: 220px;
+  height: 172px;
+  transform: rotate(3deg);
+}
+
+.feed-snap__pin {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: 0;
+  height: 0;
+}
+
+.feed-snap__pin .pin { left: 0; top: 0; }
+
+.feed--motion .is-in .feed-snap--over {
+  animation: feed-snap var(--duration-sheet) var(--ease-emphasized) 0.2s both;
+}
+
+@keyframes feed-snap {
+  from { opacity: 0; transform: translateX(60px) rotate(12deg); }
+}
+
+/* ── Заявка: по центру, вырезка на розовом пятне, большая кнопка ── */
+
+.feed-post--request {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-8) var(--gutter) 0;
+  text-align: center;
+}
+
+.feed-cutout {
+  flex-shrink: 0;
+}
+
+.feed-cutout--empty {
+  display: grid;
+  place-items: center;
+  width: var(--cutout-size);
+  height: var(--cutout-size);
+  border-radius: var(--radius-squircle);
+  background: var(--color-surface-raised);
+  font: var(--type-friend-name);
+}
+
+.feed-request__title {
+  max-width: 300px;
+  margin: var(--space-12) 0 0;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section);
+  text-wrap: balance;
+  color: var(--color-text-secondary);
+}
+
+.feed-request__title .feed-nick {
+  font: inherit;
+  color: var(--color-text);
+}
+
+.feed-request__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin: var(--space-6) 0 0;
+  font: var(--type-item-text);
+  color: var(--color-text-muted);
+}
+
+.feed-request__add {
+  width: 100%;
+  margin-top: var(--space-16);
+}
+
+.feed--motion .is-in .feed-cutout {
+  animation: feed-pop-in 0.45s var(--ease-spring) both;
+}
+
+@keyframes feed-pop-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
+/* ── Встреча: остров карты на всю ширину, без рамки и углов ─────── */
+
+.feed-post__pair {
+  position: relative;
+  display: block;
+  width: var(--feed-avatar);
+  height: var(--feed-avatar);
+  margin-top: 2px;
+}
+
+.feed-post__pair-img {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-bg);
+  border-radius: var(--radius-squircle);
+  object-fit: cover;
+  background: var(--color-surface-raised);
+}
+
+.feed-post__pair-img:last-child {
+  left: 12px;
+  top: 12px;
+}
+
+.feed-post__stack { margin-top: var(--space-8); }
+
+.feed-meet {
+  --press-scale: 0.99;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--feed-meet-h);
+  margin-top: var(--space-8);
+}
+
+.feed-meet__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask: radial-gradient(50% 50% at 50% 50%, #000 74%, transparent 100%);
+          mask: radial-gradient(50% 50% at 50% 50%, #000 74%, transparent 100%);
+}
+
+/* встреча идёт сейчас – зелёное свечение под группой */
+.feed-meet__glow {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 180px;
+  height: 90px;
+  border-radius: 50%;
+  background: var(--color-online-glow);
+  opacity: 0.4;
+  filter: blur(var(--feed-spot-blur));
+  transform: translate(-50%, -50%);
+}
+
+.feed-meet__paths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color-pink);
+  stroke-width: 3;
+  stroke-dasharray: 5 8;
+  stroke-linecap: round;
+}
+
+.feed-meet__paths line { vector-effect: non-scaling-stroke; }
+
+.feed-meet__pin {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 0;
+  height: 0;
+}
+
+.feed-meet__pin .pin { left: 0; top: 0; }
+
+.feed--motion .is-in .feed-meet__pin {
+  animation: feed-meet 1.2s var(--ease-emphasized) var(--delay, 0s) both;
+}
+
+@keyframes feed-meet {
+  from { transform: translate(var(--fx), var(--fy)); }
+  to   { transform: none; }
+}
+
+.feed--motion .is-in .feed-meet__paths {
+  animation: feed-fade-out 0.4s ease 1.3s both;
+}
+
+@keyframes feed-fade-out {
+  to { opacity: 0.35; }
+}
+
+.feed-meet__count {
+  position: absolute;
+  right: 22%;
+  top: 22%;
+  --sticker-size: 34px;
+  transform: rotate(6deg);
+}
+
+.feed--motion .is-in .feed-meet__count {
+  animation: feed-pop 0.45s var(--ease-spring) 1.2s both;
+}
+
+@keyframes feed-pop {
+  from { opacity: 0; transform: rotate(6deg) scale(0.4); }
+  to   { opacity: 1; transform: rotate(6deg) scale(1); }
+}
+
+/* ── Чат школы: компактный тред с нитью от арта к лицам ─────────── */
+
+.feed-thread {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.feed-thread__art {
+  width: var(--feed-avatar);
+  height: var(--feed-avatar);
+  object-fit: contain;
+  transform: rotate(-8deg);
+}
+
+.feed-thread__line {
+  flex: 1;
+  width: 2px;
+  min-height: 24px;
+  border-radius: 1px;
+  background: var(--color-divider);
+}
+
+.feed-thread .face-stack { padding-left: 0; flex-direction: column; align-items: center; }
+.feed-thread .face-stack__img { margin: -4px 0 0; }
+
+.feed-chat__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+.feed-chat__top .feed-post__text { flex: 1; min-width: 0; }
+
+.feed-chat__star { --badge-size: 34px; margin-top: -4px; }
+
+.feed--motion .is-in .feed-chat__star {
+  animation: feed-star 0.45s var(--ease-spring) both;
+}
+
+@keyframes feed-star {
+  from { opacity: 0; transform: rotate(-14deg) scale(0.4); }
+}
+
+.feed-chat__msg {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font: var(--type-item-text);
+  color: var(--color-text-secondary);
+}
+
+.feed--motion .is-in .feed-chat__msg {
+  animation: feed-rise var(--duration-screen) var(--ease-emphasized) 0.15s both;
+}
+
+.feed--motion .is-in .feed-chat__msg + .feed-chat__msg { animation-delay: 0.25s; }
+
+@keyframes feed-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* ── Гекс: эталонная карточка по полям, автор наклейкой на углу ─── */
+
+.feed-hex {
+  position: relative;
+  display: block;
+  width: var(--hex-w);
+  max-width: calc(100% - 2 * var(--gutter));
+  margin: 0 var(--gutter);
+}
+
+.feed-hex .hex-card { --hex-scale: 1; }
+
+.hex-card {
+  --hex-scale: 1;
+  position: relative;
+  display: block;
+  width: calc(var(--hex-w) * var(--hex-scale));
+  height: calc(var(--hex-h) * var(--hex-scale));
+  text-align: left;
+}
+
+.hex-card__inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--hex-w);
+  height: var(--hex-h);
+  overflow: hidden;
+  border-radius: var(--radius-20);
+  background: var(--color-surface-raised);
+  transform: scale(var(--hex-scale));
+  transform-origin: 0 0;
+}
+
+.hex-card--small { --hex-scale: 0.8; }        /* в карусели: 286 × 205, край следующей виден */
+
+.hex-card__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--map-x, 50%) var(--map-y, 50%);
+}
+
+/* область 171 × 164 по центру – hex/Union.png (build_assets.py → build_hex) */
+.hex-card__area {
+  position: absolute;
+  left: 94px;
+  top: 46px;
+  width: 171px;
+  height: 164px;
+}
+
+.feed--motion .is-in .hex-card__area {
+  animation: feed-area 0.6s var(--ease-emphasized) both;
+}
+
+@keyframes feed-area {
+  from { opacity: 0; transform: scale(0.8); }
+}
+
+/* «7 гексов»: x 16, y 16–36 эталона; стикер-текст – прямой 800 с белой обводкой, как .sticker-number */
+.hex-card__title {
+  position: absolute;
+  left: 16px;
+  top: 10px;
+  font: var(--sticker-number-font);
+  font-size: 24px;
+  letter-spacing: -0.02em;
+  color: var(--color-text-on-light);
+  text-shadow: var(--outline-number-3);
+  white-space: nowrap;
+}
+
+/* таймер аренды: белая пилюля, x 16 y 42 эталона */
+.hex-card__timer {
+  position: absolute;
+  left: 16px;
+  top: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 var(--space-12) 0 var(--space-8);
+  border-radius: var(--radius-14);
+  background: var(--color-text);
+  box-shadow: var(--shadow-chip);
+  color: var(--color-text-on-light);
+  font: var(--type-button-compact);
+  font-variant-numeric: tabular-nums;
+}
+
+.hex-card__clock {
+  width: 12px;
+  height: 12px;
+}
+
+/* подпись автора по центру области – до четырёх строк */
+.hex-card__caption {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 168px;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: var(--type-banner-title);
+  color: var(--color-text-on-light);
+  text-align: center;
+  text-shadow: var(--outline-number-2);
+  text-wrap: balance;
+  transform: translate(-50%, -50%);
+}
+
+.feed--motion .is-in .hex-card__caption {
+  animation: feed-caption 0.45s var(--ease-emphasized) 0.35s both;
+}
+
+@keyframes feed-caption {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+}
+
+/* автор – сквиркл 40 в белой рамке на месте «…» эталона, наклейкой */
+.hex-card__author {
+  --avatar-size: 40px;
+  position: absolute;
+  right: calc(14px * var(--hex-scale));
+  top: calc(14px * var(--hex-scale));
+  z-index: 2;
+  width: calc(40px * var(--hex-scale));
+  height: calc(40px * var(--hex-scale));
+  margin: 0;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-squircle);
+  overflow: hidden;
+  transform: rotate(4deg);
+  pointer-events: none;
+}
+
+.hex-card__counters {
+  position: absolute;
+  left: calc(20px * var(--hex-scale));
+  bottom: calc(12px * var(--hex-scale));
+  z-index: 2;
+  display: flex;
+  gap: calc(12px * var(--hex-scale));
+}
+
+.hex-card__counter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hex-card__counter img {
+  width: calc(36px * var(--hex-scale));
+  height: calc(36px * var(--hex-scale));
+}
+
+.hex-card__counter span {
+  margin-top: calc(-10px * var(--hex-scale));
+  font: var(--sticker-number-font);
+  font-size: calc(15px * var(--hex-scale));
+  color: var(--color-text);
+  text-shadow: var(--outline-number-black-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* лайк гекса: нелайкнутое сердце приглушено, лайкнутое – полное и подпрыгивает */
+.hex-card__like {
+  --press-scale: var(--press-scale-small);
+}
+
+.hex-card__like img {
+  opacity: 0.55;
+  transition: opacity var(--duration-state) ease;
+}
+
+.hex-card__like.is-on img {
+  opacity: 1;
+  animation: feed-like 0.45s var(--ease-spring);
+}
+
+@keyframes feed-like {
+  from { transform: scale(0.6); }
+}
+
+/* нажатие мимо сердца – на карту, к области */
+.feed-hex-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-20);
+}
+
+.feed-hex-tile {
+  position: relative;
+}
+
+/* ── Ответ на вопрос: кусок переписки ───────────────────────────── */
+
+.feed-qa {
+  --press-scale: var(--press-scale-row);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  text-align: left;
+}
+
+.feed-qa__q {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding-top: var(--space-8);
+}
+
+.feed-qa__a { display: flex; }
+
+.feed-qa .bubble { max-width: 86%; }
+
+/* знак вопроса наклеен на левый верхний угол вопроса, текст не закрывает */
+.feed-qa__sticker {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  margin: -12px -14px 0 0;
+  transform: rotate(-8deg);
+}
+
+.feed--motion .is-in .feed-qa__a {
+  animation: feed-rise var(--duration-screen) var(--ease-emphasized) 0.2s both;
+}
+
+/* ── Чекин: фото по колонке текста, от трёх – лента с вылетом ───── */
+
+.feed-shots {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.feed-shot {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  width: 210px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--radius-12);
+}
+
+.feed-shots--2 .feed-shot { width: calc(50% - 3px); }
+
+.feed-shot img,
+.feed-strip__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-shot__place {
+  position: absolute;
+  left: var(--space-10);
+  bottom: var(--space-10);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: var(--type-label);
+  color: var(--color-text);
+  text-shadow: var(--shadow-text-on-media);
+}
+
+.feed-shot__place .icon { --icon-size: 16px; }
+
+.feed-strip {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+  padding: 0 var(--gutter) 0 var(--feed-col);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;       /* mandatory при проявлении фото уводил ряд в конец */
+  scroll-padding-left: var(--feed-col);
+  scrollbar-width: none;
+}
+
+.feed-strip::-webkit-scrollbar { display: none; }
+
+.feed-strip__photo {
+  --press-scale: var(--press-scale-row);
+  flex-shrink: 0;
+  width: 168px;
+  height: 224px;
+  overflow: hidden;
+  border-radius: var(--radius-12);
+  scroll-snap-align: start;
+}
+
+.feed--motion .is-in :is(.feed-shot, .feed-strip__photo) {
+  animation: feed-fade var(--duration-screen) var(--ease-emphasized) var(--delay, 0s) both;
+}
+
+@keyframes feed-fade {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── Гости профиля: коллаж лиц на свечении твоей темы ───────────── */
+
+.feed-post--guests {
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  padding: var(--space-8) var(--gutter);
+}
+
+.feed-guests {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 128px;
+  height: 92px;
+}
+
+.feed-guests__stack {
+  display: flex;
+  padding-top: var(--space-12);
+}
+
+.feed-guests__img {
+  display: block;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  overflow: hidden;
+  border: 2px solid var(--color-bg);
+  border-radius: var(--radius-squircle);
+  background: var(--color-surface-raised);
+  transform: rotate(-4deg);
+}
+
+.feed-guests__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-guests__img:first-child { margin-left: 0; }
+.feed-guests__img:nth-child(2) { transform: rotate(3deg); }
+.feed-guests__img:nth-child(3) { transform: rotate(-2deg); }
+
+/* без blink vip лица размыты; размытие не выходит за сквиркл каждого лица */
+.feed-guests__stack.is-locked .feed-guests__photo {
+  filter: blur(var(--blur-locked));
+  transform: scale(1.3);
+}
+
+.feed-guests__vip {
+  position: absolute;
+  left: -6px;
+  top: 0;
+  width: 44px;
+  transform: rotate(-8deg);
+}
+
+.feed-guests__eyes {
+  position: absolute;
+  right: -12px;
+  top: 0;
+  width: 56px;
+  height: 56px;
+  transform: rotate(8deg);
+}
+
+.feed-guests__plus {
+  position: absolute;
+  right: 4px;
+  bottom: -4px;
+  --sticker-size: 24px;
+  transform: rotate(-6deg);
+}
+
+.feed--motion .is-in .feed-guests__eyes {
+  animation: feed-blink 0.3s ease 0.3s both;
+}
+
+@keyframes feed-blink {
+  50% { transform: rotate(8deg) scaleY(0.1); }
+}
+
+.feed-guests__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-10);
+  min-width: 0;
+}
+
+/* ── «Раньше»: две колонки плиток разной высоты ─────────────────── */
+
+.feed-old__label {
+  padding: 0 var(--gutter) var(--space-12);
+}
+
+.feed-old {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+  padding: 0 var(--gutter);
+}
+
+.feed-old__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.feed-tile {
+  --press-scale: var(--press-scale-row);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  text-align: left;
+}
+
+.feed-tile__media {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-16);
+  background: var(--color-surface-raised);
+}
+
+.feed-tile__media > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-tile--photo .feed-tile__media { aspect-ratio: 3 / 4; }
+.feed-tile--speed .feed-tile__media { aspect-ratio: 1; }
+.feed-tile--meet .feed-tile__media { aspect-ratio: 175 / 150; }
+.feed-tile--hex .feed-tile__media { aspect-ratio: 175 / 200; }
+
+.feed-tile__media > .feed-tile__area {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60%;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+
+.feed-tile__pin {
+  position: absolute;
+  left: var(--x);
+  top: 64%;
+  width: 0;
+  height: 0;
+}
+
+.feed-tile__pin .pin { left: 0; top: 0; }
+
+.feed-tile__num {
+  position: absolute;
+  left: var(--space-12);
+  bottom: var(--space-10);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  font: var(--type-item-price);
+  color: var(--color-text);
+  text-shadow: var(--shadow-text-on-media);
+}
+
+.feed-tile__num span {
+  font: var(--type-label);
+  color: var(--color-text-secondary);
+}
+
+.feed-tile__text {
+  font: var(--type-note);
+  color: var(--color-text-muted);
+}
+
+.feed-tile__text .feed-nick {
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* ── Карусели, конец, пусто ─────────────────────────────────────── */
+
+.feed-carousel__head {
+  padding: 0 var(--gutter) var(--space-12);
+}
+
+.feed-carousel__count.is-new {
+  color: var(--color-pink);
+}
+
+.feed-carousel__track {
+  display: flex;
+  gap: var(--space-8);
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--gutter);
+  scrollbar-width: none;
+}
+
+.feed-carousel__track::-webkit-scrollbar { display: none; }
+
+.feed-carousel__track > * {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+.feed__end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--gutter);
+  font: var(--type-caption);
+  color: var(--color-text-muted);
+}
+
+.feed__end img {
+  width: 64px;
+  height: 64px;
+  transform: rotate(-8deg);
+}
+
+.feed__initial {
+  display: grid;
+  place-items: center;
+  font: var(--type-friend-name);
+  color: var(--color-text);
+}
+
+.feed__empty {
+  display: flex;
+  flex-direction: column;
+  min-height: 360px;
+}
+
+.feed__tiles-title {
+  padding: 0 var(--gutter) var(--space-12);
+}
+
+/* ── Вариант Б: журнал ──────────────────────────────────────────────
+   Без шапок постов: мелкая капс-подпись, гигантский заголовок по центру, сквирклы r56
+   со сплошной заливкой или сценой, асимметричные пары и стопки. Градиентов нет */
+
+.feed--mag .feed__list > * + * {
+  margin-top: calc(var(--space-32) + var(--space-16));   /* 48: зазор между событиями больше любого зазора внутри (близость) */
+}
+
+.mag,
+.mag-block,
+.mag-pair {
+  position: relative;
+  isolation: isolate;
+  margin-left: var(--gutter);
+  margin-right: var(--gutter);
+}
+
+.mag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: visible;
+  border-radius: var(--mag-radius);
+  text-align: center;
+}
+
+@supports (corner-shape: superellipse(1.35)) {
+  .mag, .mag__scene { corner-shape: superellipse(1.35); }
+}
+
+.mag__caps {
+  margin: 0;
+  font: var(--type-caps-label);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.mag__title {
+  display: block;
+  max-width: 320px;
+  margin: var(--space-8) auto 0;
+  font: var(--type-season-title);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+
+.mag__title .feed-nick,
+.mag__mid .feed-nick {
+  font: inherit;
+  color: inherit;
+}
+
+.mag__title--dark { color: var(--color-text-on-light); }
+
+.mag__mid {
+  max-width: 320px;
+  margin: var(--space-6) auto 0;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.mag-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.mag-block > .feed-want,
+.mag-buy > .feed-want { margin-top: var(--space-14); }
+
+/* кнопка-действие внутри блока: 40 pt, r12 – как «добавить» в карточках (--radius-12: кнопки 40), кегль CTA */
+.mag-act {
+  --press-scale: var(--press-scale-button);
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 var(--space-20);
+  border-radius: var(--radius-12);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-button);
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mag-act:active { background: var(--color-button-pressed); }
+
+.mag-act--under { margin-top: var(--space-16); }
+
+/* в углу карты гекса, на одной линии со счётчиками: отступ 8 от края карточки r20 → 20 − 8 = 12 (правило 21) */
+.mag-act--corner {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+}
+
+/* в карточке гостей – последней строкой текста по центру */
+.mag-act--in { align-self: center; margin-top: var(--space-8); }
+
+/* автор «прилип» к левому верхнему углу блока и выходит за край */
+.mag__corner {
+  --avatar-size: 40px;
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  border: 3px solid var(--color-bg);
+  border-radius: var(--radius-squircle);
+  overflow: hidden;
+  box-sizing: content-box;
+}
+
+/* заявка – свечение темы профиля (как .profile__theme) только за вырезкой, заголовок остаётся на чёрном;
+   кнопка закрывает прямой низ вырезки */
+.mag--request {
+  min-height: 420px;
+  padding: var(--space-28) var(--space-16) var(--space-16);
+  background: var(--color-bg);
+}
+
+.mag--request .mag__caps { color: var(--color-text-secondary); }
+
+.mag-request__hero {
+  position: relative;
+  display: block;
+  margin-top: auto;
+  margin-bottom: -48px;
+}
+
+.mag-request__hero .feed-cutout { display: block; }
+
+/* свечение темы – размытое пятно за вырезкой, растворяется в чёрном со всех сторон */
+.mag-request__hero::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 360px;
+  height: 300px;
+  background: url("../../assets/profile/theme-glow.webp") center / cover no-repeat;
+  -webkit-mask: radial-gradient(closest-side, #000 35%, transparent 100%);
+          mask: radial-gradient(closest-side, #000 35%, transparent 100%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.mag-request__hero .feed-cutout { position: relative; }
+
+/* живое фото – вырезка 256 × 250 без фона, прямой низ кадра уходит под кнопку */
+.mag-request__live {
+  position: relative;
+  display: block;
+  width: 240px;
+  height: 234px;
+
+}
+
+.mag-request__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}   /* span-вырезка: без flex-родителя иначе inline и 0 × 0 */
+
+
+.mag__cta {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-radius: var(--radius-pill);        /* 56 − 16 = 40 при высоте 56 – пилюля */
+}
+
+
+/* разгон и встреча – сквиркл-сцена с текстом поверх */
+.mag--speed,
+.mag--meet {
+  height: 420px;
+}
+
+.mag--meet { height: 280px; }                /* меньше разгона: встреча – тише событие (раунд 9) */
+
+.mag__scene {
+  --press-scale: 0.99;
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--mag-radius);
+  background: var(--color-bg);
+}
+
+.mag--meet .mag__scene { background: var(--color-surface-raised); }
+
+/* «камера садится»: карта чуть крупнее и опускается на место */
+.mag-meet__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 92%;              /* точка встречи – на пустой улице, без чужих подписей рядом */
+}
+
+.feed--motion .is-in .mag-meet__map {
+  animation: mag-land 0.9s var(--ease-emphasized) both;
+}
+
+@keyframes mag-land {
+  from { transform: scale(1.12); }
+}
+
+.mag-meet__spot {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  width: 0;
+  height: 0;
+}
+
+/* место неизвестно – пины стоят в точке встречи, от неё расходится кольцо */
+.mag-meet__pin {
+  position: absolute;
+  left: var(--dx);
+  top: var(--dy);
+  width: 0;
+  height: 0;
+  transform: rotate(var(--r));
+  transform-origin: 0 0;
+}
+
+.mag-meet__pin .pin { left: 0; top: 0; }
+
+.feed--motion .is-in .mag-meet__pin .pin {
+  animation: mag-pin var(--duration-screen) var(--ease-spring) calc(0.5s + var(--i) * 0.12s) both,
+             mag-sway 2.6s ease-in-out calc(1.2s + var(--i) * 0.3s) infinite alternate;
+}
+
+@keyframes mag-pin {
+  from { opacity: 0; transform: translate(-50%, -100%) scale(calc(var(--pin-scale) * 0.2)); }
+  to   { opacity: 1; transform: translate(-50%, -100%) scale(var(--pin-scale)); }
+}
+
+@keyframes mag-sway {
+  from { transform: translate(-50%, -100%) scale(var(--pin-scale)); }
+  to   { transform: translate(-50%, calc(-100% - 3px)) scale(var(--pin-scale)); }
+}
+
+/* от метки расходится белое кольцо – «здесь» */
+.mag-meet__ring {
+  position: absolute;
+  left: -60px;
+  top: -60px;
+  width: 120px;
+  height: 120px;
+  border: 2px solid var(--color-text);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.feed--motion .is-live .mag-meet__ring {
+  animation: mag-ring 2.4s ease-out 1.2s infinite;
+}
+
+@keyframes mag-ring {
+  from { opacity: 0.5; transform: scale(1); }
+  to   { opacity: 0; transform: scale(1.8); }
+}
+.mag-hex .feed-hex { max-width: 100%; margin: 0; }
+
+.mag-hex__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  width: 100%;
+  margin-bottom: var(--space-10);
+  text-align: left;
+}
+
+.mag-hex__author { --avatar-size: 36px; width: 36px; height: 36px; margin: 0; }
+
+.mag-hex__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mag-hex__title {
+  margin: 0;
+  font: var(--type-banner-title);
+}
+
+.mag-hex__time {
+  font: var(--type-note);
+  color: var(--color-text-muted);
+}
+
+.mag-hex__title .feed-nick { font: inherit; }
+
+.mag-hex__buy { margin-top: var(--space-12); }
+
+
+.mag__over {
+  position: relative;
+  z-index: 2;
+  padding: var(--space-28) var(--space-20) 0;
+  pointer-events: none;
+}
+
+.mag--speed .mag__caps { color: var(--color-text-secondary); }
+.mag--speed .mag__title { text-shadow: var(--shadow-text-on-media); }
+
+
+.mag--meet .mag__caps { color: var(--color-text-on-light); opacity: 0.7; }
+.mag--meet .mag__over { padding-top: var(--space-20); }
+.mag--meet .mag__sticker-title { font-size: 26px; line-height: 30px; }
+
+/* заголовок на карте – стикер-текст, как «7 гексов» на гексе */
+.mag__sticker-title {
+  margin: var(--space-6) 0 0;
+  font: var(--sticker-number-font);
+  font-size: 30px;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+  color: var(--color-text-on-light);
+  text-shadow: var(--outline-number-3);
+  text-wrap: balance;
+}
+
+/* покупка – предмет по центру без подложки */
+.mag-buy__art {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 260px;
+  height: 230px;
+  margin-bottom: var(--space-16);
+}
+
+.mag-buy__item {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+  transform: rotate(-6deg);
+}
+
+.mag-buy__frame {
+  position: relative;
+  display: block;
+  width: 260px;
+  height: 200px;
+  overflow: hidden;
+  border: 6px solid var(--color-text);
+  border-radius: var(--radius-20);
+  box-shadow: var(--shadow-chip);
+}
+
+.mag-buy__frame .feed-buy__rider { left: 62%; top: 72%; transform: scale(1.3); }
+
+/* хвост – живой ролик маркета: из кадра упаковки 360 × 460 видно только окно с хвостом (market-hub: .mh-tailclip) */
+.mag-buy__clip {
+  position: relative;
+  display: block;
+  width: 228px;
+  height: 232px;
+  overflow: hidden;
+  mix-blend-mode: lighten;
+  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent 100%);
+          mask: radial-gradient(closest-side, #000 72%, transparent 100%);
+}
+
+.mag-buy__video {
+  position: absolute;
+  left: -31%;                                     /* 70 / 226 – как .mh-tailclip__media */
+  top: -69.6%;                                    /* 160 / 230 */
+  width: 159.3%;                                  /* 360 / 226 */
+  max-width: none;
+  height: auto;
+  mix-blend-mode: lighten;
+}
+
+/* цена – в кнопке: иконка блинкоина и число отдельным элементом, без точки-разделителя */
+.mag-buy__want {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-10);
+}
+
+.mag-buy__price {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.mag-buy__coin {
+  width: 16px;
+  height: 16px;
+}
+
+/* фигурка-хвост летит за пином и покачивается (market-hub: follower) */
+.mw-rider__follower {
+  position: absolute;
+  left: -84px;                           /* правый край на 14 под кадром пина 52 (его левый край – −26): хвост растёт из пина */
+  top: -60px;                            /* центр фигурки – на высоте центра кадра пина */
+  width: 72px;
+  max-width: none;
+  filter: drop-shadow(0 4px 6px var(--color-glass-button));
+  pointer-events: none;
+}
+
+.mw-rider__follower { animation: none; }
+/* кристалл из ролика упаковки стоит «вверх»: поворот на 90° против часовой – край уходит под кадр пина (раунд 9) */
+.mag-buy .mw-rider__follower { left: -76px; top: -62px; transform: rotate(-90deg); }   /* market-week качает фигурку отдельно от пина – здесь она прикреплена */
+
+@keyframes mag-bob {
+  from { transform: translateY(-3px); }
+  to   { transform: translateY(3px); }
+}
+
+/* чат школы – заголовок и белая карточка чата (как вход в чат на экране школы);
+   внутри три реплики, каждые 2.4 s верхняя уходит и снизу приходит новая */
+.mag-chat {
+  padding: var(--space-16) 0 0;
+}
+
+.mag-chat__btn {
+  --press-scale: var(--press-scale-row);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.mag-chat__window {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin-top: var(--space-16);
+  height: 104px;                         /* две реплики по 52 */
+  overflow: hidden;
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 14px);
+          mask: linear-gradient(180deg, transparent 0, #000 14px);
+}
+
+.mag-chat__list {
+  display: block;
+}
+
+.feed--motion .is-live .mag-chat__list {
+  animation: mag-chat 14.4s infinite;
+}
+
+/* шесть шагов по 2.4 s: 0.28 s сдвиг на строку, остальное – покой; после шестого список совпадает с началом */
+@keyframes mag-chat {
+  0%, 14.7%      { transform: translateY(0); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  16.67%, 31.3%  { transform: translateY(-52px); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  33.33%, 48%    { transform: translateY(-104px); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  50%, 64.7%     { transform: translateY(-156px); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  66.67%, 81.3%  { transform: translateY(-208px); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  83.33%, 98%    { transform: translateY(-260px); animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
+  100%           { transform: translateY(-312px); }
+}
+
+.mag-chat__row {
+  display: flex;
+  text-align: left;
+  align-items: flex-end;
+  gap: var(--space-8);
+  height: 52px;
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.mag-chat__row--shift { padding-left: var(--space-28); }
+
+.mag-chat__face {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-squircle);
+  object-fit: cover;
+  background: var(--color-button-pressed);
+}
+
+.mag-chat__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.mag-chat__nick {
+  padding-left: var(--space-8);
+  font: var(--type-button-compact);
+  color: var(--color-text-muted);
+}
+
+.mag-chat__bubble {
+  max-width: 250px;
+  padding: 4px 10px 5px;
+  overflow: hidden;
+  font: var(--type-item-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* гости – белый сквиркл, глаза выходят за низ */
+/* гости – по экрану «смотри гостей»: тёмная карточка с тонкой рамкой, крупные размытые вырезки гостей,
+   глаза в правом верхнем углу, заголовок и строка внизу по центру */
+.mag-guests__card {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  height: 360px;
+  overflow: hidden;
+  border: 1px solid var(--color-surface-raised);
+  border-radius: var(--radius-24);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.mag-guests__people {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  height: 280px;
+  -webkit-mask: linear-gradient(180deg, #000 55%, transparent);
+          mask: linear-gradient(180deg, #000 55%, transparent);
+}
+
+.mag-guests__person {
+  align-self: flex-end;
+  width: 150px;
+  height: 200px;
+  margin: 0 -16px 40px;
+  object-fit: contain;
+  object-position: bottom;
+  filter: blur(9px);
+}
+
+.mag-guests__person:nth-child(2) { margin-bottom: 62px; }
+
+.mag-guests.is-open .mag-guests__person { filter: none; }
+
+.mag-guests__eyes {
+  position: absolute;
+  right: var(--space-24);
+  top: var(--space-28);
+  width: 96px;
+  height: 96px;
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+
+.mag-guests__text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: 0 var(--space-20) var(--space-28);
+}
+
+.mag-guests__title {
+  font: var(--type-section-title);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+.mag-guests__sub {
+  font: var(--type-meta);
+  color: var(--color-text-secondary);
+  text-wrap: balance;
+}
+
+.feed--motion .is-in .mag-guests__eyes {
+  animation: feed-pop-in 0.45s var(--ease-spring) 0.15s both;
+}
+
+/* ── Журнал: неделя ───────────────────────────────────────────────
+   Заголовок дня слева с наклоном, дата тем же шрифтом серым – без точки-разделителя.
+   Новое – розовая звезда на углу блока, после нового – «новое закончилось»; прошлые дни – плотные сетки */
+.mag-day {
+  margin: 0 var(--gutter);
+  font: var(--type-screen-title);
+  letter-spacing: var(--tracking-title);
+  color: var(--color-text);
+  transform: rotate(-2deg);
+  transform-origin: 0 100%;
+}
+
+.feed--mag .feed__list > .mag-day { margin-top: calc(var(--space-32) + var(--space-24)); }
+.feed--mag .feed__list > .mag-day--first { margin-top: var(--space-12); }
+.feed--mag .feed__list > .mag-day + * { margin-top: var(--space-20); }
+
+.mag-day__date {
+  margin-left: var(--space-8);
+  color: var(--color-text-muted);
+}
+
+/* новое – розовым текстом: время в капс-подписи, у блока без подписи – заголовок и время */
+.mag__caps--new,
+:is(.mag, .mag-block, .mag-pair) .mag__caps.mag__caps--new,   /* перебивает цвет подписи конкретного блока */
+.mag--unread :is(.section-title, .feed-carousel__count, .feed-time) {
+  color: var(--color-pink);
+  opacity: 1;
+}
+
+.mag-seen-mark {
+  margin: 0;
+  text-align: center;
+}
+
+.feed--mag .feed__list > .mag-seen-mark { margin-top: calc(var(--space-32) + var(--space-24)); }
+
+/* плитки недели */
+.mag-tile {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--space-28);
+  background: var(--color-surface);
+  text-align: left;
+}
+
+
+.mag-tile--big { height: 250px; }
+.mag-tile--small { height: 119px; border-radius: var(--radius-24); }
+.mag-tile--tall { height: 250px; }
+.mag-tile--square { aspect-ratio: 1; }
+
+.mag-tile__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mag-tile--photo.mag-tile--big::after,
+.mag-tile--ride.mag-tile--big::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(180deg, transparent, var(--feed-photo-shade));
+  pointer-events: none;
+}
+
+.mag-tile__author {
+  position: absolute;
+  left: var(--space-10);
+  top: var(--space-10);
+  z-index: 2;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border: 2px solid var(--color-text);
+  border-radius: calc(var(--radius-24) - var(--space-10));   /* 24 − 10: концентрично углу плитки */
+}
+
+.mag-tile--big .mag-tile__author,
+.mag-tile--tall .mag-tile__author,
+.mag-tile--square .mag-tile__author { width: 36px; height: 36px; border-radius: calc(var(--space-28) - var(--space-10)); }
+
+.mag-tile__face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mag-tile__text {
+  position: absolute;
+  left: var(--space-12);
+  right: var(--space-12);
+  bottom: var(--space-12);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mag-tile__text .mag__caps { color: var(--color-text-secondary); }
+
+.mag-tile__title {
+  font: var(--type-friend-name);
+  color: var(--color-text);
+}
+
+.mag-tile__title .feed-nick { font: inherit; }
+
+.mag-tile__art {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  transform: translate(-50%, -50%) rotate(-6deg);
+}
+
+.mag-tile--square .mag-tile__art { width: 120px; height: 120px; }
+.mag-tile--small .mag-tile__art { left: 58%; top: 44%; width: 66px; height: 66px; }   /* не заходит под аватар в углу и над ценой */
+
+.mag-tile__price {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-10);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 26px;
+  padding: 0 var(--space-10) 0 var(--space-6);
+  border-radius: 13px;                   /* пилюля: половина высоты */
+  background: var(--color-bg);
+  font: var(--type-button-compact);
+  color: var(--color-text);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.mag-tile__price img { width: 14px; height: 14px; }
+
+.mag-tile--ride .mag-photo__num { z-index: 1; }
+.mag-tile--small.mag-tile--ride .mag-photo__num { font: var(--type-section-title); }
+
+/* мозаика 2:1 – большая плитка и две малые столбиком; --flip – зеркально */
+.mag-mosaic {
+  display: grid;
+  grid-template-columns: 233fr 113fr;
+  gap: var(--space-12);
+  align-items: stretch;
+}
+
+.mag-mosaic--flip { grid-template-columns: 113fr 233fr; }
+.mag-mosaic--flip > .mag-tile { order: 2; }
+
+.mag-mosaic__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+/* пара недели: две плитки с подписью, выравнивание по верху или по низу */
+.mag-wpair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-12);
+  align-items: start;
+  text-align: left;
+}
+
+.mag-wpair--end { align-items: end; }
+
+.mag-wpair__cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* тройка чекинов */
+.mag-trio__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-12);
+  width: 100%;
+  margin-top: var(--space-8);
+}
+
+.mag-trio__cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.mag-trio .mag-tile--small { height: auto; aspect-ratio: 3 / 4; }
+
+.mag-trio__name {
+  overflow: hidden;
+  font: var(--type-friend-name);
+  color: var(--color-text);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* строки – без линий и подложек */
+.mag-rows {
+  align-items: stretch;
+  gap: var(--space-16);
+}
+
+.mag-row {
+  --press-scale: var(--press-scale-row);
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  text-align: left;
+}
+
+.mag-row__avatar { --avatar-size: 46px; width: 46px; height: 46px; margin: 0; }
+
+.mag-row__faces {
+  position: relative;
+  display: block;
+  width: 46px;
+  height: 46px;
+}
+
+.mag-row__face {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--color-bg);
+  border-radius: var(--radius-squircle);
+  object-fit: cover;
+  background: var(--color-surface-raised);
+}
+
+.mag-row__face:first-child { left: 0; top: 0; }
+.mag-row__face:last-child { right: 0; bottom: 0; }
+
+.mag-row__sticker { width: 46px; height: 46px; object-fit: contain; }
+
+.mag-row__text {
+  font: var(--type-item-text);
+  color: var(--color-text-secondary);
+}
+
+.mag-row__text .feed-nick { font: var(--type-friend-name); color: var(--color-text); }
+
+.mag-row__thumb {
+  display: block;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: var(--radius-16);
+  background: var(--color-surface);
+}
+
+.mag-row__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.mag-row__thumb--hex { position: relative; }
+.mag-row__thumb--hex .mag-row__area { position: absolute; inset: 6px; width: auto; height: auto; object-fit: contain; }
+.mag-row__thumb--item img { object-fit: contain; padding: var(--space-4); }
+
+/* обложка – средняя форма разгона и встречи: 358 × 220 */
+.mag-cover { min-height: 240px; }               /* россыпь из пяти пинов не упирается головами в заголовок */
+
+.mag-cover--meet .mag__scene { background: var(--color-surface-raised); }
+.mag-cover--meet .mag__caps { color: var(--color-text-on-light); opacity: 0.7; }
+.mag-cover--ride .mag__caps { color: var(--color-text-secondary); }
+
+.mag-cover__spot {
+  position: absolute;
+  left: 50%;
+  top: 76%;
+  width: 0;
+  height: 0;
+}
+
+.mag-cover__title { font-size: 24px; line-height: 28px; }
+
+.mag-cover__ride {
+  margin: var(--space-4) 0 0;
+  font: var(--type-section-title);
+  color: var(--color-text);
+  text-shadow: var(--shadow-text-on-media);
+}
+
+/* пары: две колонки разной высоты, выравнивание по верху */
+.mag-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--space-12);
+}
+
+.mag-photo {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  height: 250px;
+  overflow: hidden;
+  border-radius: var(--space-28);
+  background: var(--color-surface-raised);
+  text-align: left;
+}
+
+.mag-photo > img,
+.mag-photo > .feed-ride {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mag-photo-wrap {
+  position: relative;
+  display: block;
+}
+
+/* затемнение нижней половины фото – по прямой просьбе: на фото, не плашка */
+.mag-photo::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(180deg, transparent, var(--feed-photo-shade));
+  pointer-events: none;
+}
+
+.mag-photo-wrap .mag-photo { z-index: 1; width: 100%; }   /* кнопка в обёртке сама не растягивается */
+
+.mag-photo__text {
+  position: absolute;
+  left: var(--space-12);
+  right: var(--space-12);
+  bottom: var(--space-12);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.mag-photo__text .mag__caps { color: var(--color-text-secondary); }
+
+.mag-photo__title {
+  font: var(--type-friend-name);
+  color: var(--color-text);
+}
+
+.mag-photo__author {
+  --avatar-size: 36px;
+  position: absolute;
+  left: var(--space-10);
+  top: var(--space-10);
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-squircle);
+  overflow: hidden;
+}
+
+.mag-photo__num {
+  position: absolute;
+  left: var(--space-14);
+  top: var(--space-14);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  font: var(--type-item-price);
+  color: var(--color-text);
+  text-shadow: var(--shadow-text-on-media);
+}
+
+.mag-photo__num span { font: var(--type-label); color: var(--color-text-secondary); }
+
+.mag-notes,
+.mag-stack {
+  --press-scale: var(--press-scale-row);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  padding-top: var(--space-8);
+}
+
+.mag-notes__stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.mag-note {
+  position: relative;
+  display: block;
+  width: 150px;
+  padding: var(--space-12) var(--space-14);
+  border-radius: var(--radius-16);
+  box-shadow: var(--feed-note-shadow);
+  font: var(--type-label);
+  color: var(--color-text-on-light);
+  text-align: left;
+}
+
+.mag-note__to { color: var(--color-text-muted); }
+
+.mag-note__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+  font: var(--type-button-compact);
+}
+
+.mag-note__face {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-squircle);
+  object-fit: cover;
+}
+
+/* верхнее поле 30 – под стикер вопроса, нижнее 34 – под край ответа: текст не закрыт ничем */
+.mag-note--q {
+  align-self: flex-start;
+  padding-top: 30px;
+  padding-bottom: 34px;
+  background: var(--color-text);
+  box-shadow: var(--feed-note-shadow-soft);
+  transform: rotate(-4deg);
+}
+
+/* ответ закрывает только низ вопроса: текст вопроса читается целиком */
+.mag-note--a {
+  z-index: 1;
+  align-self: flex-end;
+  margin-top: -22px;
+  background: var(--color-button-pressed);
+  transform: rotate(3deg);
+}
+
+.mag-notes__sticker {
+  position: absolute;
+  left: 4px;
+  top: -16px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  transform: rotate(-10deg);
+}
+
+.feed--motion .is-in .mag-note--a {
+  animation: mag-note var(--duration-sheet) var(--ease-emphasized) 0.15s both;
+}
+
+@keyframes mag-note {
+  from { opacity: 0; transform: translate(24px, 30px) rotate(14deg); }
+}
+
+.mag-notes__title {
+  font: var(--type-friend-name);
+  color: var(--color-text-secondary);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.mag-notes__title .feed-nick { color: var(--color-text); }
+
+.mag-stack__pile {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 196px;
+}
+
+.mag-stack__photo {
+  left: 50%;
+  top: 50%;
+  width: 116px;
+  margin: -84px 0 0 -58px;
+  transform: rotate(calc(-8deg + var(--i) * 6deg)) translate(calc((var(--i) - 1) * 14px), 0);
+}
+
+/* в журнале карусели центрируются по заголовку и идут от края до края */
+.mag-carousel .feed-carousel__head { text-align: center; }
+
+.mag-block:has(> .feed-carousel) {
+  align-items: stretch;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* заголовок и герой блока появляются при входе */
+.feed--motion .is-in :is(.mag__title, .mag__mid, .mag__sticker-title) {
+  animation: feed-rise var(--duration-screen) var(--ease-emphasized) both;
+}
+
+.feed--motion .is-in :is(.mag-buy__item, .mag--request .feed-cutout) {
+  animation: feed-pop-in 0.45s var(--ease-spring) 0.15s both;
+}
+
+.feed-photo {
+  position: absolute;
+  display: block;
+  padding: var(--space-6);
+  border-radius: var(--radius-14);
+  background: var(--color-text);
+  box-shadow: var(--shadow-chip);
+}
+
+.feed-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-10);
+  object-fit: cover;
+}
+
+
+/* ── Без движения ────────────────────────────────────────────────────── */
+
+/* Сцены играют только под .feed--motion: его ставит feed.js, если нет prefers-reduced-motion
+   и на пульте не включено «без движения». Без него – сразу финальный кадр */
+
+/* ?solo=1 – ссылка для показа: лента открыта сразу, карты под ней нет */
+.app--solo #screen-map { visibility: hidden; }
+.app--solo .screen--push { transition: none; }
+
+
+/* ── Журнал: события раунда 9 ─────────────────────────────────────
+   город, день рождения, в гостях, дружба, пара «подарок + вернулся», blink vip – каждое своей формы.
+   Координаты сцен – из решения ui-designer, в системе сцены 358 × 168 (город) и 390 × 240 (в гостях) */
+
+/* Раунд 10: событие – одна карточка-сквиркл на всю колонку с текстом внутри (рефы пользователя):
+   подпись не может оказаться ближе к соседу, цвет даёт суша карты, розовый, белый или сама карта.
+   Герой – в точке третей (x 119 / 239 из 358), текст – в противоположном углу */
+.mag-trip__card,
+.mag-visit__card,
+.mag-friends__card,
+.mag-bday__card {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--mag-radius);
+  text-align: left;
+}
+
+/* другой город: суша карты, 3D-достопримечательность справа, пин у подножия, текст слева сверху */
+.mag-trip__card { height: 304px; background: var(--color-bg) url("../../assets/gradients/11.webp") center / cover no-repeat; }   /* gradients/11: пламя снизу слева под башней */
+
+.mag-trip__text {
+  position: absolute;
+  left: var(--space-24);
+  top: var(--space-24);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 200px;
+}
+
+.mag-trip__card .mag__caps { margin: 0; color: var(--color-text); opacity: 0.7; }
+.mag-trip__card .mag__caps--new { color: var(--color-pink); opacity: 1; }
+
+.mag-trip__title {
+  margin: var(--space-8) 0 0;
+  color: var(--color-text);
+  text-align: left;
+}
+
+/* «720 км от дома» – тёмная пилюля 28, как плашка «не было 2 дня», только инверсная */
+.mag-trip__km {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  margin-top: var(--space-12);
+  padding: 0 var(--space-10);
+  border-radius: var(--radius-14);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-button-compact);
+  white-space: nowrap;
+}
+
+/* башня высотой 228, низ на 20 от низа карточки, центр в правой трети (x 258 из 358) */
+.mag-trip__land {
+  position: absolute;
+  left: 72%;
+  bottom: var(--space-20);
+  height: 228px;
+  width: auto;
+  max-width: none;
+  filter: var(--shadow-sticker-on-map);
+  transform: translateX(-50%);
+}
+
+.mag-trip__pin { position: absolute; left: 49%; bottom: 16px; z-index: 1; width: 0; height: 0; }   /* якорь (176, 288) */
+.mag-trip__pin .pin { left: 0; top: 0; }
+
+.feed--motion .is-in .mag-trip__land { animation: mag-rise 0.7s var(--ease-emphasized) both; }
+.feed--motion .is-in .mag-trip__pin .pin { animation: mag-pin var(--duration-screen) var(--ease-spring) 0.3s both; }
+
+@keyframes mag-rise {
+  from { opacity: 0; transform: translateX(-50%) translateY(24px); }
+}
+
+/* день рождения: белый сквиркл 168, фото внутри с полем 20 (радиус 56 − 20 = 36) */
+.mag-bday__card {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: var(--space-20);
+  height: 168px;
+  padding: 0 var(--space-20);
+  overflow: visible;
+  background: var(--color-bg) url("../../assets/gradients/16.webp") center / cover no-repeat;   /* gradients/16 */
+  color: var(--color-text);
+}
+
+.mag-bday__art { position: relative; display: block; width: 120px; height: 120px; }
+
+.mag-bday__photo {
+  display: block;
+  width: 120px;
+  height: 120px;
+  overflow: hidden;
+  border-radius: calc(var(--mag-radius) - var(--space-20));
+  background: var(--color-text);         /* вырезка на белом сквиркле: её светлый край не виден */
+}
+
+.mag-bday__cutout { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+
+.mag-bday__gift {
+  position: absolute;
+  right: -22px;
+  bottom: -14px;
+  width: 72px;
+  height: 72px;
+  transform: rotate(8deg);
+}
+
+.mag-bday__text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.mag-bday__text .mag__caps { margin: 0; color: var(--color-text); opacity: 0.7; }
+.mag-bday__text .mag__caps--new { color: var(--color-pink); opacity: 1; }
+
+.mag-bday__name {
+  max-width: 100%;
+  margin: var(--space-6) 0 0;
+  overflow: hidden;
+  font: var(--type-season-title);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--color-text);
+}
+
+.mag-act--bday { margin-top: var(--space-12); }
+
+/* тёмная кнопка на белой карточке */
+.mag-act--dark { background: var(--color-bg); color: var(--color-text); }
+.mag-act--dark:active { background: var(--color-surface-raised); }
+
+.feed--motion .is-in .mag-bday__gift { animation: feed-land 0.5s var(--ease-emphasized) 0.2s both; }
+
+/* в гостях: карта с чётким краем, хозяйка – пином «дома», гость стоит перед ней; текст слева сверху */
+.mag-visit__card { height: 240px; background: var(--color-map-land); }
+
+.mag-visit__tiles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 20% 85%;              /* жилые кварталы без подписей в левом верхнем углу под текстом */
+}
+
+.mag-visit__host,
+.mag-visit__guest { position: absolute; width: 0; height: 0; }
+.mag-visit__host { left: 62%; top: 70.8%; }      /* якорь (222, 170) */
+.mag-visit__guest { left: 74.3%; top: 79.2%; }   /* (266, 190): кадры перекрываются на ~8 */
+.mag-visit__host .pin,
+.mag-visit__guest .pin { left: 0; top: 0; }
+
+.mag-visit__text {
+  position: absolute;
+  left: var(--space-24);
+  top: var(--space-24);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.mag-visit__card .mag__caps { margin: 0; color: var(--color-text-on-light); opacity: 0.7; }
+.mag-visit__card .mag__caps--new { color: var(--color-pink); opacity: 1; }
+.mag-visit__title { margin-top: var(--space-4); font-size: 26px; line-height: 30px; }
+.mag-visit__title .feed-nick { font: inherit; color: inherit; }
+
+.feed--motion .is-in .mag-visit__tiles { animation: mag-land 0.9s var(--ease-emphasized) both; }
+.feed--motion .is-in .mag-visit__guest .pin { animation: mag-pin var(--duration-screen) var(--ease-spring) 0.5s both; }
+
+/* дружба: розовая карточка, два фото – одна наклейка с общей белой обводкой справа сверху, галочка на стыке,
+   текст слева снизу */
+.mag-friends__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  height: 280px;
+  padding: 0 var(--space-24) var(--space-24);
+  background: var(--color-bg) url("../../assets/gradients/92.webp") center / cover no-repeat;   /* gradients/92 */
+}
+
+.mag-friends__pair {
+  position: absolute;
+  inset: 0;
+  filter: var(--outline-sticker);
+}
+
+.mag-friends__photo {
+  position: absolute;
+  top: var(--space-24);
+  width: 124px;
+  height: 124px;
+  overflow: hidden;
+  border-radius: var(--radius-squircle);
+  background: var(--color-surface-raised);
+}
+
+.mag-friends__photo--a { right: 114px; transform: rotate(-6deg); }
+.mag-friends__photo--b { right: 28px; top: 40px; transform: rotate(5deg); }
+
+.mag-friends__check {
+  position: absolute;
+  right: 114px;
+  top: 138px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-12);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+}
+
+.mag-friends__card .mag__caps { position: relative; margin: 0; color: var(--color-text); opacity: 0.7; }
+.mag-friends__card .mag__caps--new { color: var(--color-pink); opacity: 1; }
+
+.mag-friends__title {
+  position: relative;
+  margin: var(--space-8) 0 0;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section);
+  color: var(--color-text);
+}
+
+.mag-friends__title .feed-nick { font: inherit; color: inherit; }
+
+.feed--motion .is-in .mag-friends__photo--b { animation: mag-meet-in 0.6s var(--ease-spring) both; }
+.feed--motion .is-in .mag-friends__check { animation: feed-pop-in 0.45s var(--ease-spring) 0.4s both; }
+
+@keyframes mag-meet-in {
+  from { opacity: 0; transform: translateX(40px) rotate(14deg); }
+}
+
+/* пара «подарок + вернулся» */
+.mag-gift {
+  --press-scale: var(--press-scale-row);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.mag-gift__pile {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 196px;
+}
+
+.mag-gift__box {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 120px;
+  height: 120px;
+  transform: translateX(-50%) rotate(-6deg);
+}
+
+.mag-gift__item {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  transform: translateX(-50%) rotate(6deg);
+}
+
+.feed--motion .is-in .mag-gift__item { animation: mag-gift-float 3.2s ease-in-out infinite alternate; }
+
+@keyframes mag-gift-float {
+  from { transform: translateX(-50%) translateY(0) rotate(4deg); }
+  to   { transform: translateX(-50%) translateY(-6px) rotate(8deg); }
+}
+
+.mag-gift__face {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-squircle);
+}
+
+.mag-gift__face--from { left: 4px; top: 12px; transform: rotate(-6deg); }
+.mag-gift__face--to { right: 4px; bottom: 8px; transform: rotate(5deg); }
+
+.mag-home {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  height: 250px;
+  overflow: hidden;
+  border-radius: var(--space-28);
+  background: var(--color-surface-raised);
+  text-align: left;
+}
+
+.mag-home__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 70% 30%;
+}
+
+.mag-home__pin { position: absolute; left: 50%; top: 66%; width: 0; height: 0; }
+.mag-home__pin .pin { left: 0; top: 0; }
+
+.mag-home__title {
+  position: absolute;
+  left: var(--space-12);
+  right: var(--space-12);
+  top: var(--space-12);
+  margin: 0;
+  font-size: 20px;
+  line-height: 24px;
+}
+
+/* «не было 2 дня» – белая пилюля, как таймер гекса (.hex-card__timer) */
+.mag-home__away {
+  position: absolute;
+  left: var(--space-12);
+  bottom: var(--space-12);
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--space-10);
+  border-radius: var(--radius-14);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-button-compact);
+  white-space: nowrap;
+}
+
+/* blink vip: фото друга, живая звезда на углу, логотип на нижнем крае */
+.mag-vip__art {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  width: 220px;
+  height: 200px;
+  margin-top: var(--space-16);
+}
+
+.mag-vip__photo {
+  position: absolute;
+  left: 50%;
+  top: var(--space-24);
+  width: 128px;
+  height: 128px;
+  overflow: hidden;
+  border: 3px solid var(--color-text);
+  border-radius: var(--radius-squircle);
+  transform: translateX(-50%) rotate(-6deg);
+}
+
+.mag-vip__star {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 88px;
+  height: 88px;
+  transform: rotate(8deg);
+}
+
+.mag-vip__logo {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 98px;
+  height: 49px;
+  object-fit: contain;
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.feed--motion .is-in .mag-vip__star { animation: feed-land 0.5s var(--ease-emphasized) 0.2s both; }
+
+/* неделя: плитка-карта с пином, в гостях, подарок; чип vip в строке */
+.mag-tile--map .mag-tile__img { object-position: 64% 40%; }
+
+.mag-tile__pin { position: absolute; left: 50%; top: 68%; width: 0; height: 0; }
+.mag-tile__pin .pin { left: 0; top: 0; }
+
+.mag-tile__host,
+.mag-tile__guest { position: absolute; width: 0; height: 0; }
+.mag-tile__host { left: 60%; top: 71%; }         /* большая 233 × 250: хозяйка (140, 178), гость (170, 192) */
+.mag-tile__guest { left: 73%; top: 77%; }
+.mag-tile--small .mag-tile__host { left: 42%; top: 62%; }
+.mag-tile--small .mag-tile__guest { left: 62%; top: 74%; }
+.mag-tile__host .pin,
+.mag-tile__guest .pin { left: 0; top: 0; }
+
+/* малая плитка покупки: диагональ «кто → что → сколько» – аватар 30 слева сверху, предмет 88 в центре
+   на пятне маркета, цена справа снизу; поле 8, радиус аватара 24 − 8 = 16 */
+.mag-tile--item { isolation: isolate; }
+.mag-tile--item .feed-spot--market { inset: 18%; }
+.mag-tile--small.mag-tile--item .mag-tile__art { left: 56%; top: 46%; width: 88px; height: 88px; }
+.mag-tile--small .mag-tile__author { left: 8px; top: 8px; width: 30px; height: 30px; border-radius: calc(var(--radius-24) - 8px); }
+.mag-tile--small .mag-tile__price {
+  left: auto;
+  right: 8px;
+  bottom: 8px;
+  height: 24px;
+  padding: 0 var(--space-8) 0 var(--space-4);
+  border-radius: var(--radius-12);
+  transform: none;
+}
+.mag-tile--small .mag-tile__price img { width: 14px; height: 14px; }
+
+/* стиль карты: снимок во всю плитку, покупатель – пином, как стиль выглядит в продукте */
+.mag-tile--style .mag-tile__pin { top: 64%; }
+
+/* подарок: фото получателя во всю плитку, подаренное наклеено в правом нижнем углу */
+.mag-tile--gift .mag-tile__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mag-tile__sticker {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: var(--outline-sticker);
+  transform: rotate(8deg);
+}
+
+/* строка недели «лёва в сочи»: достопримечательность на суше карты */
+.mag-row__thumb--land { background: var(--color-bg) url("../../assets/gradients/11.webp") center / cover no-repeat; }
+.mag-row__thumb--land img { object-fit: contain; padding: var(--space-4); }
+
+.mag-row__chip {
+  flex: none;
+  width: 57px;
+  height: 24px;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mag-trip__land,
+  .mag-trip__pin .pin,
+  .mag-bday__gift,
+  .mag-visit__tiles,
+  .mag-visit__guest .pin,
+  .mag-friends__photo--b,
+  .mag-friends__check,
+  .mag-gift__item,
+  .mag-vip__star {
+    animation: none;
+  }
+}
+
+/* на светлой карте подпись – стикер-текстом (чёрный с белой обводкой), белый текст на ней не читается */
+.mag-home__title .feed-nick { font: inherit; color: inherit; }
+
+/* фото получателя на белом фоне: белая рамка дарителя на нём не видна – рамка чёрная */
+.mag-tile--gift .mag-tile__author { border-color: var(--color-bg); }

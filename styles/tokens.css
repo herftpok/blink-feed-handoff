@@ -1,0 +1,310 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Blink – токены дизайн-системы.
+   Значения сняты с референсных экранов (@3x → pt) и сверены с
+   main-design-system.md. Единственный источник значений для прототипов:
+   компоненты берут всё отсюда через var(--…), свои hex и px не пишут.
+   Если нужного значения нет – сначала добавь токен сюда и в blink-design.md.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Фон и поверхности ─────────────────────────────────────────────── */
+  --color-bg: #000000;                         /* фон всех тёмных экранов */
+  --color-surface: #1a1a1a;                    /* плитки „добавить с помощью“, кнопка „написать“, счётчик папки */
+  --color-surface-raised: #242424;             /* кнопка „добавлен“ (галочка), рамка баннера */
+  --color-surface-card: #111111;               /* карточка „возможные“ под звёздным паттерном */
+  --color-field: #414141;                      /* композер: поле и квадратные кнопки */
+  --color-field-border: #5e5e5e;               /* рамка 2 pt у поля и кнопок композера */
+  --color-outline: #494949;                    /* обводка „маршрута“, скрепка закрепа, рамка кнопки „поделиться“ */
+  --color-header-button-border: #242424;       /* рамка 2 pt у кнопок шапки чата */
+  --color-divider: #2b2b2b;                    /* разделитель закреплённых чатов */
+  --color-banner-fill: rgba(255, 255, 255, 0.1);
+  --color-banner-border: #242424;
+  --color-button-pressed: #ececec;             /* белая кнопка под пальцем (Buttons/Button-6.png) */
+  --color-glass-button: rgba(0, 0, 0, 0.25);   /* кнопки 40×40 поверх свечения профиля (SquareBtn40.png) */
+  --color-glass-button-map: rgba(0, 0, 0, 0.4); /* квадраты 46 поверх светлой карты: настройки, закрыть, где я (people-around/around-icons/SquareButton.svg) */
+  --color-market-border: rgba(255, 255, 255, 0.25);
+  --gradient-chip-light: linear-gradient(180deg, #ffffff 0%, #d5d5d5 100%);   /* плашка ника */
+  --gradient-share-button: linear-gradient(180deg, #646464 0%, #030303 100%); /* profile/Icon.png */
+  --gradient-fade-bottom: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, #000 30%);
+  --color-chip-fill: #202020;                  /* плашка-вход „где учишься?“ */
+  --color-chip-border: rgba(255, 255, 255, 0.1);
+
+  /* Шторка (main-design-system.md 1.6, 4.6): подложка затемняет и чуть размывает экран */
+  --color-scrim: rgba(0, 0, 0, 0.5);
+  --blur-scrim: 3px;
+  --blur-locked: 12px;                         /* закрытый контент без подписки: фото гостя профиля в ленте */
+  --color-grabber: rgba(235, 235, 245, 0.3);
+
+  /* Стекло: таб-бар и поиск висят над контентом */
+  --color-tabbar: rgba(0, 0, 0, 0.86);
+  --color-tabbar-border: rgba(255, 255, 255, 0.15);
+  --color-search-fill: rgba(255, 255, 255, 0.15);
+  --color-search-border: rgba(255, 255, 255, 0.45);
+  --blur-glass: 20px;
+
+  /* Светлые плашки поверх карты */
+  --color-map-chip: rgba(255, 255, 255, 0.55);               /* поверх карты с блюром */
+  --color-map-button-light: rgba(255, 255, 255, 0.92);
+  --color-map-button: #000000;
+  --color-map-land: #ecebe3;                   /* подложка, пока грузятся тайлы */
+  --color-track-on-dark: rgba(255, 255, 255, 0.15);   /* дорожка кольца-таймера на чёрном */
+  --color-track-on-light: rgba(0, 0, 0, 0.1);         /* дорожка кольца-таймера на карте */
+  --color-divider-on-map: rgba(0, 0, 0, 0.08);        /* разделитель в стекле на карте: почти незаметный */
+
+  /* ── Текст ─────────────────────────────────────────────────────────── */
+  --color-text: #ffffff;
+  --color-text-secondary: rgba(255, 255, 255, 0.8);   /* „5 мин назад“ в шапке чата */
+  --color-text-muted: #808080;                        /* мета, дистанция, подписи секций */
+  --color-text-dim: rgba(255, 255, 255, 0.5);         /* неактивный таб, плейсхолдер поиска */
+  --color-text-faint: #494949;                         /* плейсхолдер коммента к подарку (market/confirm_gift.png) */
+  --color-text-on-light: #000000;                     /* текст на белом, зелёном, розовом */
+  --color-text-on-map: #000000;
+  --color-text-on-chip: #151515;                      /* ник на светлой плашке */
+  --color-sticker-unit: #808080;                      /* „мин“, „км/ч“ под числом на пине (pin/*.png) */
+
+  /* ── Смысловые акценты ─────────────────────────────────────────────── */
+  --color-archive: #ffe421;                    /* „в архиве“ со снежинкой на экране товара (market/new item cards/Tail-archieve.png) */
+  --color-selected: #adff58;                   /* „выбрано“ в коллекции маркета: галочка и подпись (market_full_screen.png) */
+  /* маркет: градиенты с эталонов market/*.png */
+  --gradient-market-backdrop: linear-gradient(90deg, #e1a0ff 0%, #a0e8ff 100%);   /* фон над шторками маркета (choose_recipient.png) */
+  --gradient-market-text: linear-gradient(90deg, #73edff 0%, #cf91ff 100%);       /* „ЛУЧШИЕ ДРУЗЬЯ“, „в сети“ – текст градиентом */
+  --gradient-match: linear-gradient(180deg, #cf91ff 0%, rgba(207, 145, 255, 0.35) 28%, #000 62%);  /* „это взаимно“: сиреневый маркета сверху уходит в чёрный */
+  --gradient-holo: linear-gradient(90deg, #e0c195 0%, #e5a0d3 42%, #88e3da 100%);  /* „осталось на складе“ (gifts_left_progress.png) */
+  --gradient-toggle: linear-gradient(90deg, #74e4fa 0%, #9ea4ef 100%);            /* включённый переключатель, ручка чёрная (confirm_gift.png) */
+  --color-danger: #ff4a31;                     /* кнопки, которые прекращают или удаляют: „перестать делиться гео“ */
+  --color-pink: #ff75e1;                       /* новое и непрочитанное: счётчик-звезда, „заявки“, медиа в мете */
+  --confetti-colors: #ff75e1, #73edff, #cf91ff, #adff58, #e0c195;   /* конфетти „подарок отправлен!“ – только цвета системы: розовый, голубой и сиреневый градиента маркета, лайм „выбрано“, золото голограммы */
+  --color-pink-halo: rgba(255, 117, 225, 0.25);  /* пульс подсветки „смотри сюда“ в онбординге */
+  --color-online: #96e732;                     /* точка „в сети“ на аватаре */
+  --color-online-glow: #b6fe4f;                /* свечение под вырезкой друга в сети (glow-online.webp) */
+  --color-online-halo: rgba(150, 231, 50, 0.3);       /* пульс live-точки: ближнее кольцо */
+  --color-online-halo-far: rgba(150, 231, 50, 0.06);  /* пульс live-точки: дальнее кольцо */
+  --gradient-bubble-incoming: linear-gradient(180deg, #ccff39 0%, #a0ff65 100%);  /* пузырь собеседника */
+  --color-bubble-outgoing: #ffffff;            /* твой пузырь */
+  --gradient-ambassador: linear-gradient(90deg, #ff6ac8 0%, #30e593 100%);        /* имя амбассадора */
+  --color-coin-pill: #272727;
+  /* ── Шрифты ────────────────────────────────────────────────────────── */
+  --font-ui: "Montserrat", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
+
+  /* Кегли (px = pt на холсте 390×844) */
+  --type-screen-title: 600 36px/44px var(--font-ui);        /* „друзья“, „чаты“ */
+  --type-city: 700 36px/44px var(--font-ui);                /* „москва“ на карте – как заголовок экрана */
+  --type-section-title: 700 24px/30px var(--font-ui);       /* „мои друзья 2“, „возможные“ */
+  --type-profile-name: 700 24px/30px var(--font-ui);        /* „андрей зиновьев“ */
+  --type-header-name: 500 20px/24px var(--font-ui);         /* имя в шапке чата */
+  --type-folder: 600 20px/24px var(--font-ui);              /* вкладки папок чатов */
+  --type-row-title: 600 16px/20px var(--font-ui);           /* имя в строке чата */
+  --type-school-name: 600 14px/17px var(--font-ui);        /* название из schools_search, fit-font по первой строке */
+  --type-friend-name: 600 15px/20px var(--font-ui);         /* имя в строке друга */
+  --type-banner-title: 600 18px/22px var(--font-ui);        /* „у maxklumchuk др!“ */
+  --type-card-name: italic 700 12px/14px var(--font-ui);    /* имя на карточке „возможные“ (компактная карточка – весь текст 12) */
+  --type-stat-label: 700 20px/24px var(--font-ui);          /* подпись коллажа: только „друзья“ и „чекины“ */
+  --type-badge-number: 700 19px/1 var(--font-ui);           /* „+37“ на голографической звезде, прямой */
+  --type-caps-label: 700 13px/16px var(--font-ui);          /* „ДОБАВИТЬ С ПОМОЩЬЮ“, „ЕЩЁ“ */
+  --type-button: 700 14.5px/20px var(--font-ui);            /* основной CTA 56 pt: вес 700 – решение дизайнера (как 700 в main-design-system.md); кегль и трекинг при 700 – fit-font по Buttons/Button.png */
+  --type-button-small: 600 12px/16px var(--font-ui);        /* „ЗАЯВКИ“, трекинг +0.02em */
+  --type-button-compact: 700 12px/14px var(--font-ui);      /* „ДОБАВИТЬ“ в карточке */
+  --type-button-large: 700 16px/20px var(--font-ui);        /* CTA онбординга 61 pt („НАЙТИ ДРУЗЕЙ“, turn on.png): вес 700 – как у CTA, кегль по эталону, трекинг --tracking-button */
+  --type-onboarding-title: 800 30px/36px var(--font-ui);    /* „отлично!“ на экране онбординга, трекинг −0.04em – fit-font по turn on.png */
+  --type-onboarding-text: 500 16.5px/19.5px var(--font-ui); /* подпись под ним, белый .8 – fit-font по turn on.png */
+  --type-search: 600 20px/24px var(--font-ui);              /* плейсхолдер поиска */
+  --type-label: 600 15px/20px var(--font-ui);               /* „маркет 50k“, город, „где учишься?“, время на карте */
+  --type-username: 600 17px/22px var(--font-ui);            /* ник на светлой плашке профиля */
+  --type-meta: 400 16px/20px var(--font-text);              /* мета в строке чата */
+  --type-distance: 400 15px/19px var(--font-text);          /* „2.3 км“ в строке друга */
+  --type-compact: 400 12px/14px var(--font-text);           /* „7 общих“ */
+  --type-compact-strong: 700 12px/14px var(--font-text);    /* ник-заглушка вместо фото */
+  --type-card-link: 700 12px/15px var(--font-ui);           /* „посмотреть всех“ */
+  --type-bio: 400 17px/20px var(--font-text);               /* био профиля, трекинг −0.01em */
+  --type-status: 400 15px/19px var(--font-text);            /* „5 мин назад“ в шапке чата */
+  --type-composer: 600 20px/22px var(--font-text);          /* поле „написать...“ */
+  --type-count-pill: 600 16px/1 var(--font-text);           /* „3“ у папки „все чаты“ */
+  --type-message: 400 22px/24px var(--font-text);           /* текст пузыря: пузырь 38 pt = 6 + 24 + 8 */
+  --type-message-big: 400 44px/48px var(--font-text);       /* пузырь со стилем „крупно“: 62 pt = 6 + 48 + 8 */
+  --type-tab: 600 12px/14px var(--font-text);               /* подписи таб-бара */
+  --type-tile: 500 12px/14px var(--font-text);              /* подписи плиток */
+  --type-map-chip: 500 13px/16px var(--font-text);          /* „345 шагов · 9 место“ */
+  --type-map-chip-strong: 600 13px/16px var(--font-text);   /* плашка со временем трансляции: тот же кегль, что у шагов, потолще */
+  --type-pin-title: 700 15px/1 var(--font-ui);              /* имя над пином того, кто делится (pin/other_pin_sharing.png), fit-font */
+  --type-map-button: 500 15px/20px var(--font-text);        /* „мой мир“ */
+  --type-caption: 600 15px/18px var(--font-text);           /* „сегодня“, локация над композером */
+  --type-counter: 600 16px/1 var(--font-ui);                /* число в звезде-счётчике: прямой Montserrat, повёрнут вместе со звездой */
+  --type-pin-number: italic 700 13px/1 var(--font-ui);      /* „22“, „120“ на пине 52 – курсив, как на эталонах pin/*.png и карты */
+  --type-pin-unit: italic 700 9px/1 var(--font-ui);         /* „мин“, „км/ч“ под числом */
+  --type-browser-address: 400 17px/22px var(--font-text);   /* домен в адресной строке Safari (рамка браузера, превью) */
+  /* маркет (market/market_full_screen.png, fit-font) */
+  --type-market-tab: 600 20.5px/24px var(--font-ui);        /* „хвосты“, „стикеры“ – вкладки маркета, трекинг −0.02em */
+  --type-coin-balance: 600 20.5px/24px var(--font-ui);      /* „55 000“ на плашке баланса, трекинг −0.02em */
+  --type-market-section: 600 24px/30px var(--font-ui);      /* „уже у тебя“, „архив“ – наклеены с поворотом −2° */
+  --type-market-subtitle: 500 16.5px/18px var(--font-ui);   /* „хвосты в коллекции“, трекинг −0.04em */
+  --type-market-note: 500 15.5px/20px var(--font-ui);       /* „выбрано“, трекинг −0.02em */
+  /* подарок другу (market/choose_recipient.png, confirm_gift.png, gift_sended_modal.png, fit-font) */
+  --type-sheet-title: 700 28px/34px var(--font-ui);         /* „кому подаришь?“ */
+  --type-recipient-name: 500 15.5px/19px var(--font-ui);    /* имя в списке получателей и в шапке „подарить“ */
+  --type-recipient-status: 500 15px/18px var(--font-text);  /* „в сети“, „36 мин назад“, „получатель“ */
+  --type-gift-title: 600 20px/22px var(--font-ui);          /* название подарка в карточке, „подарок отправлен!“ */
+  --type-gift-kind: 500 15px/18px var(--font-ui);           /* „гифт“, „стикерпак“ под названием, трекинг +0.02em */
+  --type-gift-note: 600 13px/16px var(--font-ui);           /* „осталось на складе“, „42/100“ */
+  --type-gift-option: 600 14.5px/18px var(--font-ui);       /* „отправить анонимно“, трекинг +0.02em */
+  --type-comment-label: 600 14px/17px var(--font-text);     /* „коммент к подарку“ */
+  --type-comment: 500 17px/22px var(--font-text);           /* текст коммента и плейсхолдер */
+  --type-item-price: 700 28px/34px var(--font-ui);          /* цена над кнопками на экране товара маркета */
+  --type-pack-hero: 800 40px/44px var(--font-ui);           /* «1 000» в крупной карточке лучшего пакета монет, трекинг −0.02em */
+  --type-item-rub: 600 17px/22px var(--font-ui);            /* «≈ 15 000 ₽» рядом с ценой на экране товара */
+  --type-item-text: 500 15px/20px var(--font-text);         /* описание предмета в шторке маркета (market/unlimited_sticker.png) */
+  --type-season-title: 800 38px/40px var(--font-ui);        /* заголовок сезонного баннера маркета („хэллоуин“), трекинг −0.03em */
+  --type-season-tag: 700 15px/20px var(--font-ui);          /* срок на розовой наклейке баннера („до 31.10“) */
+  --type-modal-title: 700 29px/36px var(--font-ui);         /* „стиль карты“ – экран на весь рост с крестиком внизу (styles/settings/standart.png), fit-font, трекинг −0.02em */
+  --type-row-value: 500 15.5px/20px var(--font-ui);         /* „мужской“, „дементор“ – значение строки редактирования профиля (styles/profile.png), fit-font */
+  --type-segment: 700 12.5px/16px var(--font-ui);           /* „СВЕТЛЫЙ · ТЁМНЫЙ · СИСТЕМНЫЙ“ – переключатель темы карты, КАПС, fit-font */
+  --tracking-segment: -0.04em;
+  --type-settings-title: 700 28px/34px var(--font-text);    /* „настройки“ – модалка настроек системным шрифтом (styles/settings/IMG_9838.PNG): x-высота 15.3 при ширине 143 – SF, не Montserrat */
+  --type-settings-row: 600 17px/22px var(--font-text);      /* „уведомления“, „выйти“ – строки там же: SF 17 semibold, как в списках iOS (по ширинам трёх подписей) */
+  --type-settings-caps: 600 12px/16px var(--font-text);     /* „ТВОЯ ИКОНКА ПРИЛОЖЕНИЯ“ – там же, КАПС */
+  --tracking-settings-row: -0.02em;            /* SF 17 в iOS идёт с поджатым трекингом */
+  --type-note: 400 13px/17px var(--font-text);              /* пояснение под настройкой: как работает детализация, почему темы нет */
+  --tracking-title: -0.02em;                   /* заголовок экрана */
+  --tracking-city: -0.04em;                    /* „москва“ на карте (карту ещё не пересматривали) */
+  --tracking-section: 0;                       /* заголовок секции */
+  --tracking-caps: 0.08em;
+  --tracking-button: 0.02em;                   /* КАПС в CTA 56 pt при 700 (Buttons/Button.png) */
+  --tracking-onboarding-title: -0.04em;        /* „отлично!“ (turn on.png) */
+  --tracking-button-small: 0.02em;             /* КАПС в кнопках 12 pt: „ЗАЯВКИ“ */
+  --tracking-pin-title: -0.02em;               /* имя над пином */
+
+  /* Стикер-число: прямой Montserrat 800, чёрный, со скруглённой белой обводкой (профиль, пины).
+     Обводка – кольцо из 16 теней: -webkit-text-stroke рисует острые шипы на углах цифр. */
+  --sticker-number-font: 800 27px/1 var(--font-ui);
+  --outline-number-3: 3px 0 0 #fff, 2.77px 1.15px 0 #fff, 2.12px 2.12px 0 #fff, 1.15px 2.77px 0 #fff,
+    0 3px 0 #fff, -1.15px 2.77px 0 #fff, -2.12px 2.12px 0 #fff, -2.77px 1.15px 0 #fff,
+    -3px 0 0 #fff, -2.77px -1.15px 0 #fff, -2.12px -2.12px 0 #fff, -1.15px -2.77px 0 #fff,
+    0 -3px 0 #fff, 1.15px -2.77px 0 #fff, 2.12px -2.12px 0 #fff, 2.77px -1.15px 0 #fff;
+  /* обводка имени над пином: белое кольцо 4.5 pt (pin/other_pin_sharing.png), кольца 3 и 1.5 закрывают щели */
+  --outline-pin-title: 4.50px 0 0 #fff, 4.35px 1.16px 0 #fff, 3.90px 2.25px 0 #fff, 3.18px 3.18px 0 #fff, 2.25px 3.90px 0 #fff, 1.16px 4.35px 0 #fff, 0 4.50px 0 #fff, -1.16px 4.35px 0 #fff, -2.25px 3.90px 0 #fff, -3.18px 3.18px 0 #fff, -3.90px 2.25px 0 #fff, -4.35px 1.16px 0 #fff, -4.50px 0 0 #fff, -4.35px -1.16px 0 #fff, -3.90px -2.25px 0 #fff, -3.18px -3.18px 0 #fff, -2.25px -3.90px 0 #fff, -1.16px -4.35px 0 #fff, 0px -4.50px 0 #fff, 1.16px -4.35px 0 #fff, 2.25px -3.90px 0 #fff, 3.18px -3.18px 0 #fff, 3.90px -2.25px 0 #fff, 4.35px -1.16px 0 #fff, 3.00px 0 0 #fff, 2.77px 1.15px 0 #fff, 2.12px 2.12px 0 #fff, 1.15px 2.77px 0 #fff, 0 3.00px 0 #fff, -1.15px 2.77px 0 #fff, -2.12px 2.12px 0 #fff, -2.77px 1.15px 0 #fff, -3.00px 0 0 #fff, -2.77px -1.15px 0 #fff, -2.12px -2.12px 0 #fff, -1.15px -2.77px 0 #fff, 0px -3.00px 0 #fff, 1.15px -2.77px 0 #fff, 2.12px -2.12px 0 #fff, 2.77px -1.15px 0 #fff, 1.50px 0 0 #fff, 1.06px 1.06px 0 #fff, 0 1.50px 0 #fff, -1.06px 1.06px 0 #fff, -1.50px 0 0 #fff, -1.06px -1.06px 0 #fff, 0px -1.50px 0 #fff, 1.06px -1.06px 0 #fff;
+  --outline-number-2: 2px 0 0 #fff, 1.85px 0.77px 0 #fff, 1.41px 1.41px 0 #fff, 0.77px 1.85px 0 #fff,
+    0 2px 0 #fff, -0.77px 1.85px 0 #fff, -1.41px 1.41px 0 #fff, -1.85px 0.77px 0 #fff,
+    -2px 0 0 #fff, -1.85px -0.77px 0 #fff, -1.41px -1.41px 0 #fff, -0.77px -1.85px 0 #fff,
+    0 -2px 0 #fff, 0.77px -1.85px 0 #fff, 1.41px -1.41px 0 #fff, 1.85px -0.77px 0 #fff;
+  --outline-number-black-3: 3px 0 0 var(--color-bg), 2.77px 1.15px 0 var(--color-bg), 2.12px 2.12px 0 var(--color-bg), 1.15px 2.77px 0 var(--color-bg),
+    0 3px 0 var(--color-bg), -1.15px 2.77px 0 var(--color-bg), -2.12px 2.12px 0 var(--color-bg), -2.77px 1.15px 0 var(--color-bg),
+    -3px 0 0 var(--color-bg), -2.77px -1.15px 0 var(--color-bg), -2.12px -2.12px 0 var(--color-bg), -1.15px -2.77px 0 var(--color-bg),
+    0 -3px 0 var(--color-bg), 1.15px -2.77px 0 var(--color-bg), 2.12px -2.12px 0 var(--color-bg), 2.77px -1.15px 0 var(--color-bg);
+
+  /* ── Отступы (сетка 4 pt, полушаг 2) ───────────────────────────────── */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --gutter: 16px;                              /* боковое поле всех экранов */
+  --safe-top: 54px;                            /* статус-бар + Dynamic Island */
+  --safe-bottom: 34px;                         /* home indicator */
+
+  /* ── Радиусы ───────────────────────────────────────────────────────── */
+  --radius-6: 6px;
+  --radius-10: 10px;
+  --radius-12: 12px;                           /* кнопки 40×40 и 48×36, „добавить“ */
+  --radius-14: 14px;                           /* кнопки композера и шапки чата */
+  --radius-16: 16px;                           /* аватар 46 pt, поиск */
+  --radius-18: 18px;                           /* пузырь сообщения */
+  --radius-20: 20px;                           /* плитки, CTA 56 pt, карточки „возможные“ */
+  --radius-24: 24px;
+  --radius-pill: 999px;
+  --radius-squircle: 36%;                      /* аватары-сквирклы: 46 → 16, 56 → 20 */
+  --radius-pin: 21px;                          /* кадр пина 52 (Pin.svg: rx 21) */
+  --radius-pin-avatar: 26px;                   /* маска живой аватарки в пине */
+  --radius-sheet: 38px;                        /* верхние углы шторки – шторки маркета (market/choose_recipient.png) */
+  --radius-modal: 30px;                        /* карточка по центру: „подарок отправлен!“ (market/gift_sended_modal.png) */
+
+  /* ── Размеры компонентов ───────────────────────────────────────────── */
+  --tabbar-width: 304px;                       /* Map/tab bar@3x.png: 912×198 → 304×66 */
+  --tabbar-height: 66px;
+  --install-banner-height: 70px;               /* баннер „скачай blink“ в вебе (blink-design.md): 358×70, под него подобран аватар 64×70 */
+  --search-height: 46px;
+  --button-height: 56px;                       /* основной CTA (Buttons/Button styles.md) */
+  --button-height-large: 61px;                 /* CTA онбординга: 364×60.7 pt на turn on.png; скругление – r20, как у основной (пилюля – слишком круглая) */
+  --control-44: 44px;
+  --avatar-list: 46px;
+  --avatar-header: 46px;
+  --avatar-tab: 28px;
+  --browser-bar: 133px;                        /* нижняя панель Safari в рамке браузера (browser.png) */
+
+  /* Пин на карте (pin/*.png): всё задано для размера 52, пины 36 и 20 – тот же пин в масштабе */
+  --pin-frame: 52px;                           /* кадр; других размеров, кроме 52 / 36 / 20, нет */
+  --pin-avatar-width: 62px;                    /* маска живой аватарки: шире кадра, по центру */
+  --pin-avatar-height: 80px;
+  --pin-avatar-bottom: 3.5px;                  /* низ маски выше низа кадра */
+  --pin-badge: 24px;                           /* домик или стрелки слева внизу */
+  --pin-title-bottom: 19.25px;                 /* низ строки имени – над верхом кадра (pin/other_pin_sharing.png) */
+  --pin-battery-gap: 3.5px;                    /* плашка заряда – под кадром */
+  --pin-battery-width: 36.75px;                /* Map/Battery.png снят @4x: 147 px → 36.75 pt */
+
+  /* ── Тени ──────────────────────────────────────────────────────────── */
+  --shadow-pin: 0 1px 5px rgba(27, 10, 46, 0.4);            /* из Pin.svg */
+  --color-pin-glow: #05ff32;                                  /* свечение пина „в сети“ (pin/staying_online.png) */
+  --shadow-pin-online: 0 0 18px 4px var(--color-pin-glow);    /* спадает к нулю за ~22 pt от кадра */
+  --shadow-map-chip: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-card-avatar: 0 12px 24px rgba(0, 0, 0, 0.6);
+  --shadow-chip: 0 6px 14px rgba(0, 0, 0, 0.25);
+  --shadow-screen-push: -20px 0 60px rgba(0, 0, 0, 0.5);
+  --shadow-text-on-media: 0 0 6px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-sheet: 0 -20px 60px rgba(0, 0, 0, 0.4);
+  --outline-sticker: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff);
+
+  /* ── Движение ──────────────────────────────────────────────────────── */
+  --ease-emphasized: cubic-bezier(0.32, 0.72, 0, 1);        /* экраны, шторки */
+  --ease-out-soft: cubic-bezier(0.2, 0.9, 0.25, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);         /* только появление одного героя: пин друга */
+  --duration-press: 0.08s;
+  --duration-state: 0.15s;
+  --duration-screen: 0.28s;
+  --duration-sheet: 0.38s;
+  --duration-live: 1.8s;                       /* пульс live-точки */
+  --duration-loader: 1.2s;                     /* пульс стикера blink, пока экран грузится */
+  --press-scale-row: 0.99;
+  --press-scale-wide: 0.98;
+  --press-scale-button: 0.96;
+  --press-scale-small: 0.92;
+
+  /* ── iOS: системный баннер уведомления (пуш) ──────────────────────────
+     Это не стиль Blink, а нативный баннер iOS (светлая тема, как по умолчанию): материал
+     с блюром, иконка приложения, SF Pro. От продукта в пуше – только иконка, заголовок и текст */
+  --ios-banner-inset: 8px;                     /* поле от краёв экрана */
+  --ios-banner-padding: 14px;
+  --ios-app-icon: 38px;                        /* иконка приложения в баннере */
+  --radius-ios-banner: 24px;
+  --radius-ios-app-icon: 8.5px;                /* маска иконки iOS: ≈ 22 % стороны */
+  --color-ios-banner: rgba(246, 246, 246, 0.78);   /* материал уведомления, светлая тема */
+  --color-ios-label: #000000;
+  --color-ios-secondary-label: rgba(60, 60, 67, 0.6);
+  --blur-ios-banner: 30px;
+  --shadow-ios-banner: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --type-ios-notification-title: 600 15px/20px var(--font-text);
+  --type-ios-notification-body: 400 15px/20px var(--font-text);
+  --type-ios-notification-time: 400 13px/18px var(--font-text);
+
+  /* ── iOS: рабочий стол и виджеты (features/widgets) ─────────────────────
+     Рабочий стол – превью, как статус-бар: значения сняты с widgets/home-screen.png.
+     Виджет – продукт: внутри только Blink (карта, пины, чёрные кнопки карты, 3D-стикеры) */
+  --widget-throw-sticker: 34px;
+  --widget-throw-burst: 80px;
+  --widget-throw-reply-width: 144px;
+  --radius-ios-widget: 24px;                   /* угол виджета на рабочем столе */
+  --color-ios-search: rgba(255, 255, 255, 0.16);         /* „поиск“ над доком: стекло */
+  --color-ios-search-border: rgba(255, 255, 255, 0.28);
+  --color-ios-search-text: rgba(255, 255, 255, 0.86);
+  --type-ios-search: 600 13px/16px var(--font-text);
+  --type-widget-name: 700 22px/26px var(--font-ui);      /* имя друга в шапке виджета: роль города на карте, кегль под виджет */
+  --type-widget-city: 700 28px/32px var(--font-ui);      /* „москва“ в большом виджете */
+  --type-widget-meta: 600 13px/16px var(--font-ui);      /* „2.3 км от тебя“, время и погода: роль строки погоды */
+  --shadow-sticker-on-map: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));   /* 3D-стикер-кнопка на светлой карте */
+  --shadow-sticker-hit: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));     /* прилетевший стикер – ближе к стеклу */
+}

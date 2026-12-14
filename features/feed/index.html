@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <!-- прототип на GitHub Pages не индексируется: страницы не для поиска -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <title>Blink – лента</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/base.css">
+  <link rel="stylesheet" href="../../styles/icons.css">
+  <link rel="stylesheet" href="../../styles/components.css">
+  <link rel="stylesheet" href="../../styles/screens/map.css">
+  <link rel="stylesheet" href="../../styles/screens/friends.css">
+  <link rel="stylesheet" href="feed.css">
+</head>
+<body>
+<div class="stage">
+
+  <!-- Стенд: подпись и пульт – только для показа, в продукт не идут -->
+  <header class="stage__head">
+    <h1 class="stage__title">лента</h1>
+    <p class="stage__lead">всё, что происходит у друзей и в школе: кнопка на карте → лента</p>
+  </header>
+
+  <div class="stage__body">
+    <div class="device">
+      <main class="app" id="app" data-status="dark" data-home="dark">
+        <div class="status-bar" aria-hidden="true">
+          <img class="status-bar__time" src="../../assets/system/status-time.png" alt="">
+          <img class="status-bar__island" src="../../assets/system/live-activity.png" alt="">
+          <img class="status-bar__icons" src="../../assets/system/status-icons.png" alt="">
+        </div>
+
+        <section class="screen map" id="screen-map" aria-label="карта">
+          <div class="map__canvas">
+            <img class="map__tiles" src="../../assets/map/map.webp" alt="">
+            <div class="map__pins" id="pins"></div>
+          </div>
+
+          <header class="map__header">
+            <h1 class="map__city">москва</h1>
+            <p class="map__weather">
+              <time>09:53</time>
+              <span class="map__weather-temp"><span aria-hidden="true">☔</span><span>−15&nbsp;°C</span></span>
+            </p>
+            <button class="map-chip map__steps pressable" type="button">
+              <i class="icon icon--steps" aria-hidden="true"></i><span>345 шагов · 9 место</span>
+            </button>
+          </header>
+
+          <div class="map__tools">
+            <!-- вход в ленту вместо «мест»: лицо из самого свежего события и розовая звезда с числом новых.
+                 Готового глифа «лента» в библиотеке нет – кнопка живая, её содержимое ставит feed.js -->
+            <button class="icon-button icon-button--map feed-entry pressable" id="entry" type="button" aria-haspopup="true" aria-controls="screen-feed"></button>
+            <button class="icon-button icon-button--map pressable" type="button" aria-label="пространства"><i class="icon icon--space" aria-hidden="true"></i></button>
+            <button class="icon-button icon-button--map pressable" type="button" aria-label="игры"><i class="icon icon--games" aria-hidden="true"></i></button>
+          </div>
+
+          <div class="map__actions">
+            <button class="map-button map-button--world pressable" type="button">
+              <i class="icon icon--globe" aria-hidden="true"></i>мой мир
+            </button>
+            <button class="map-button map-button--locate pressable" type="button" aria-label="показать, где я">
+              <i class="icon icon--crosshair" aria-hidden="true"></i>
+            </button>
+          </div>
+        </section>
+
+        <nav class="tabbar" aria-label="разделы">
+          <button class="tabbar__item pressable" type="button" aria-current="page"><i class="icon icon--pin" aria-hidden="true"></i>карта</button>
+          <button class="tabbar__item pressable" type="button"><i class="icon icon--friends" aria-hidden="true"></i>друзья</button>
+          <button class="tabbar__item pressable" type="button"><i class="icon icon--chat" aria-hidden="true"></i>чаты</button>
+          <button class="tabbar__item pressable" type="button"><i class="icon icon--market" aria-hidden="true"></i>маркет</button>
+          <button class="tabbar__item pressable" type="button"><img class="tabbar__avatar" src="../../assets/people/me-cutout.webp" alt="">ты</button>
+        </nav>
+
+        <!-- Экран ленты: на весь рост, въезжает справа поверх таб-бара -->
+        <section class="screen screen--push feed" id="screen-feed" role="dialog" aria-label="лента" aria-modal="true" tabindex="-1">
+          <header class="feed__head" id="feed-head">
+            <button class="icon-button icon-button--header pressable" id="back" type="button" aria-label="назад"><i class="icon icon--back" aria-hidden="true"></i></button>
+            <h2 class="screen-title">лента</h2>
+          </header>
+          <button class="feed__fresh pressable" id="fresh" type="button" hidden></button>
+          <div class="screen__scroll feed__scroll" id="scroll">
+            <div class="feed__list" id="list"></div>
+          </div>
+        </section>
+
+        <div class="home-indicator" aria-hidden="true"></div>
+      </main>
+    </div>
+
+    <aside class="panel" aria-label="пульт показа">
+      <div class="panel__group" role="radiogroup" aria-labelledby="p-view">
+        <p class="panel__label caps-label" id="p-view">вид</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" role="radio" data-set="view" data-v="a">лента</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="view" data-v="b">журнал</button>
+        </div>
+      </div>
+      <div class="panel__group" role="radiogroup" aria-labelledby="p-fill">
+        <p class="panel__label caps-label" id="p-fill">лента</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" role="radio" data-set="fill" data-v="full">полная</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="fill" data-v="one">одна</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="fill" data-v="few">мало</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="fill" data-v="empty">пусто</button>
+        </div>
+      </div>
+      <div class="panel__group" role="radiogroup" aria-labelledby="p-fresh">
+        <p class="panel__label caps-label" id="p-fresh">новых</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" role="radio" data-set="fresh" data-v="0">0</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="fresh" data-v="3">3</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="fresh" data-v="12">12</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="fresh" data-v="120">120</button>
+        </div>
+      </div>
+      <div class="panel__group" role="radiogroup" aria-labelledby="p-hex">
+        <p class="panel__label caps-label" id="p-hex">гексы</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" role="radio" data-set="hex" data-v="1">один</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="hex" data-v="3">карусель</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="hex" data-v="soon">меньше часа</button>
+        </div>
+      </div>
+      <div class="panel__group" role="radiogroup" aria-labelledby="p-buy">
+        <p class="panel__label caps-label" id="p-buy">покупка</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" role="radio" data-set="buy" data-v="tail">хвост</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="buy" data-v="sticker">стикер</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="buy" data-v="gift">наклейка</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="buy" data-v="style">стиль</button>
+        </div>
+      </div>
+      <div class="panel__group" role="radiogroup" aria-labelledby="p-speed">
+        <p class="panel__label caps-label" id="p-speed">разгон</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" role="radio" data-set="speed" data-v="96">96 км/ч</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="speed" data-v="147">147 км/ч – погоня</button>
+        </div>
+      </div>
+      <div class="panel__group" role="radiogroup" aria-labelledby="p-req">
+        <p class="panel__label caps-label" id="p-req">заявки</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" role="radio" data-set="req" data-v="1">одна</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="req" data-v="3">карусель</button>
+        </div>
+      </div>
+      <div class="panel__group" role="radiogroup" aria-labelledby="p-checkin">
+        <p class="panel__label caps-label" id="p-checkin">чекины</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" role="radio" data-set="checkin" data-v="1">один</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="checkin" data-v="2">два</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="checkin" data-v="3">несколько</button>
+        </div>
+      </div>
+      <div class="panel__group" role="radiogroup" aria-labelledby="p-meet">
+        <p class="panel__label caps-label" id="p-meet">встреча</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" role="radio" data-set="meet" data-v="1">с тобой</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="meet" data-v="2">2 друга</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="meet" data-v="5">5 друзей</button>
+        </div>
+      </div>
+      <div class="panel__group" role="radiogroup" aria-labelledby="p-chat">
+        <p class="panel__label caps-label" id="p-chat">чат школы</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" role="radio" data-set="chat" data-v="6">6</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="chat" data-v="12">12</button>
+          <button class="panel__button pressable" type="button" role="radio" data-set="chat" data-v="120">120</button>
+        </div>
+      </div>
+      <div class="panel__group">
+        <p class="panel__label caps-label">переключатели</p>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" data-flag="vip">blink vip</button>
+          <button class="panel__button pressable" type="button" data-flag="live">сейчас идёт</button>
+          <button class="panel__button pressable" type="button" data-flag="still">без движения</button>
+        </div>
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" data-flag="long">длинные ники</button>
+          <button class="panel__button pressable" type="button" data-flag="nophoto">без фото</button>
+        </div>
+      </div>
+      <div class="panel__group">
+        <div class="panel__row">
+          <button class="panel__button pressable" type="button" id="incoming">пришло событие</button>
+          <button class="panel__button pressable" type="button" id="reset">с начала</button>
+        </div>
+      </div>
+    </aside>
+    <!-- ?solo=1 (ссылка для показа): вместо пульта – виды карточек и данные для каждой -->
+    <aside class="spec" aria-label="виды карточек и данные с бэка">
+      <h2 class="spec__head">виды карточек</h2>
+      <p class="spec__lead">что нужно получить с бэка, чтобы показать каждую</p>
+        <section class="spec__card">
+          <h3 class="spec__title">общее для каждой карточки</h3>
+          <ul class="spec__list"><li>тип события и его id</li><li>когда случилось – для «5 мин назад» и раскладки по дням недели</li><li>новое или уже просмотрено – новое подсвечивается розовым и идёт первым</li><li>у каждого человека: id, имя, пол (для «купил / купила»), фото и вырезка, есть ли он в сети</li><li>имена в падежах для фраз «в гостях у наташки», «подарила тимуру» – или правило склонения</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">заявка в друзья</h3><p class="spec__example">поля хочет к тебе в друзья</p>
+          <ul class="spec__list"><li>кто отправил</li><li>живое фото, если есть (короткое видео без фона), иначе вырезка</li><li>статус заявки: ждёт или принята</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">разгон</h3><p class="spec__example">тимур 147 км/ч</p>
+          <ul class="spec__list"><li>кто ехал и максимальная скорость</li><li>трек поездки: точки маршрута со временем, чтобы проиграть движение на карте</li><li>была ли «погоня» – скорость выше порога</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">покупка в маркете</h3><p class="spec__example">соня купила хвост «кристалл»</p>
+          <ul class="spec__list"><li>кто купил</li><li>товар: id, тип (хвост, стикер, наклейка, стиль карты), название, цена</li><li>медиа товара: живая вырезка хвоста, картинка стикера или наклейки, снимок стиля карты</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">встреча</h3><p class="spec__example">лёва и соня вместе</p>
+          <ul class="spec__list"><li>участники – от двух до пяти и больше</li><li>точка встречи на карте</li><li>идёт ли встреча сейчас, начало и конец</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">чат школы</h3><p class="spec__example">12 новых сообщений</p>
+          <ul class="spec__list"><li>школа: номер или название</li><li>число новых сообщений</li><li>последние сообщения: автор и текст</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">гекс</h3><p class="spec__example">соня купила 7 гексов</p>
+          <ul class="spec__list"><li>кто купил и сколько гексов</li><li>область на карте</li><li>подпись автора, лайки, просмотры</li><li>когда кончается аренда</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">чекин и ответ на вопрос</h3><p class="spec__example">наташка в парке горького, тимур ответил на вопрос</p>
+          <ul class="spec__list"><li>чекин: кто, место, фото</li><li>ответ: кому задан вопрос, текст вопроса и ответа, твой ли это вопрос</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">гости профиля</h3><p class="spec__example">3 человека смотрели твой профиль</p>
+          <ul class="spec__list"><li>сколько людей заглядывало в профиль или тапало по пину</li><li>с blink vip – кто именно: id, имена, фото</li><li>есть ли у тебя blink vip</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">возможные друзья</h3>
+          <ul class="spec__list"><li>список людей: id, имя, фото</li><li>число общих друзей и несколько их лиц</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">друг в другом городе</h3><p class="spec__example">соня в казани</p>
+          <ul class="spec__list"><li>кто и в каком городе (название в форме «в казани»)</li><li>3D-достопримечательность этого города – id модели из каталога карты</li><li>расстояние от дома</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">вернулся домой</h3><p class="spec__example">лёва вернулся</p>
+          <ul class="spec__list"><li>кто</li><li>сколько дней его не было</li><li>сколько минут он уже дома</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">в гостях у друга</h3><p class="spec__example">тимур в гостях у наташки</p>
+          <ul class="spec__list"><li>гость и хозяин – оба твои друзья</li><li>сколько гость уже в зоне дома хозяина</li><li>дома ли сейчас хозяин</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">новая дружба</h3><p class="spec__example">лёва и соня теперь друзья</p>
+          <ul class="spec__list"><li>два человека – оба твои друзья</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">день рождения</h3><p class="spec__example">наташка</p>
+          <ul class="spec__list"><li>кто и что день рождения сегодня</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">подарок</h3><p class="spec__example">соня подарила тимуру наклейку «корона»</p>
+          <ul class="spec__list"><li>кто подарил и кому</li><li>что подарено: тип, название, картинка</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">blink vip</h3><p class="spec__example">вася купил blink vip</p>
+          <ul class="spec__list"><li>кто купил подписку</li></ul>
+        </section>
+        <section class="spec__card">
+          <h3 class="spec__title">прошлые дни</h3><p class="spec__example">вчера, вторник, понедельник…</p>
+          <ul class="spec__list"><li>те же события, сгруппированные по дням за неделю</li><li>всё уже просмотрено – показываем плотной сеткой</li></ul>
+        </section>
+    </aside>
+  </div>
+</div>
+
+<script src="../../scripts/pin.js"></script>
+<!-- разгон – мини-повтор «где я был»: демо-дни и модули features/tracks -->
+<script src="../tracks/data.js"></script>
+<script src="feed.js"></script>
+<script type="module" src="feed-ride.js"></script>
+</body>
+</html>
