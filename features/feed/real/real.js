@@ -10,7 +10,8 @@
 
   const Q = new URLSearchParams(location.search);
   // ?data=2 – другой юзер: real/data-2.local.json (тоже не в git)
-  const SRC = /^\w+$/.test(Q.get("data") || "") ? `real/data-${Q.get("data")}.local.json` : "real/data.local.json";
+  // ?data=demo – демо-неделя на людях стенда со всеми типами (real/demo.json, собирает tools/feed_demo.py)
+  const SRC = Q.get("data") === "demo" ? "real/demo.json" : /^\w+$/.test(Q.get("data") || "") ? `real/data-${Q.get("data")}.local.json` : "real/data.local.json";
   let api = await fetch(SRC).then((r) => r.json()).catch(() => null);
   if (!api) { $("#list").innerHTML = `<p class="real-missing">нет ${esc(SRC)}</p>`; return; }
   const CASE = Q.get("case");
@@ -45,7 +46,7 @@
   const kindOf = (items) => { const t = [...new Set(items.map((i) => i.type))]; return t.length === 1 && ITEM[t[0]] ? ITEM[t[0]] : ["предмет", "предмета", "предметов"]; };
   const caps = (t) => `<p class="mag__caps">${t}</p>`;
   const strip = (h) => h.replace(/<[^>]+>/g, "");
-  const want = (item) => `<button class="mag-act pressable" type="button" data-want>${item.type === "gift" || item.type === "frame" ? "хочу такую" : "хочу такой"}</button>`;
+  const want = (item) => `<button class="mag-act pressable" type="button" data-want>${item.type === "gift" || item.type === "frame" ? "хочу такую" : "хочу такой"}</button>`;   // vip – «хочу такой»
   // цена – монета без слова «монет», неразрывно с числом
   const coin = (n, cls = "") => `<span class="real-price ${cls}"><img class="real-price__coin" src="${A}/market/coin.png" alt="монет">${n}</span>`;
   const forPrice = (n) => (n != null ? ` за${NB}${coin(n)}` : "");
@@ -210,6 +211,129 @@
         </span></div></article>`;
   }
 
+
+  // ── Типы стенда (раунд 19, решение ui-designer): бэк их пока не шлёт, поля – допущение ──────────
+  // три семьи: карточка на градиенте (день рождения, поездка), карта-плитка (домой, в гостях, встреча –
+  // люди только пинами, текст белым на затемнении), блок без подложки (vip, чат, ответ)
+  const MAPPOS = ["30% 18%", "72% 64%", "18% 82%", "62% 30%", "46% 52%"];
+  let mapN = 0;
+  const mapImg = () => `<img class="real-map__img" src="${A}/map/map-hd.webp" alt="" style="--pos:${MAPPOS[mapN++ % MAPPOS.length]}">`;
+  const pinAt = (id, size, x, y, o = {}, i = 0) => `<span class="real-pin" style="--x:${x};--y:${y};--i:${i}">${pin(id, size, o)}</span>`;
+  const daysAway = (n) => count(n, ["день", "дня", "дней"]);
+  const awayPill = (b, cls = "") => (b.days >= 1 ? `<span class="real-pill ${cls}">не было ${daysAway(b.days)}</span>` : "");
+  const back = (id) => verb(id, "вернулся", "вернулась");
+  const backText = (id) => (back(id) ? `${nick(id)} ${back(id)}` : `${nick(id)} – снова дома`);
+
+  // вернулась домой: T – пин «дома» по центру, пилюля, две строки внизу; S – пин 36 и фраза; одна – полка 358 × 152
+  function homeTile(b, size, area) {
+    const label = `${strip(backText(b.who))}, не было ${daysAway(b.days)}`;
+    if (size === "s") return `<button class="real-tile real-tile--map real-tile--s pressable" type="button" style="--area:${area}" aria-label="${esc(label)}">
+        ${mapImg()}${pinAt(b.who, 36, "75%", "52%", { state: "home", minutes: b.minutes })}
+        <span class="real-tile__say real-map__say">${backText(b.who)}${b.days >= 1 ? `, не было ${daysAway(b.days)}` : ""}</span></button>`;
+    return `<button class="real-tile real-tile--map real-tile--t pressable" type="button" style="--area:${area}" aria-label="${esc(label)}">
+        ${mapImg()}${pinAt(b.who, 52, "50%", "45%", { state: "home", minutes: b.minutes })}${awayPill(b, "real-shot__pill")}
+        <span class="real-shot__text"><span class="real-shot__name">${nick(b.who)}</span><span class="real-shot__place">${back(b.who) || "снова дома"}</span>${caps(hhmm(b.ts))}</span></button>`;
+  }
+  const home = (b) => `<article class="mag-block real-map" data-io><button class="real-map__card pressable" type="button" aria-label="${esc(strip(backText(b.who)))}">
+      ${mapImg()}${pinAt(b.who, 52, "75%", "69%", { state: "home", minutes: b.minutes })}
+      <span class="real-map__text">${awayPill(b)}${caps(`дома ${hhmm(b.ts)}`)}<span class="real-map__title">${line(backText(b.who))}</span></span></button></article>`;
+
+  // в гостях: хозяин – пин «дома», гость – пин с минутами; без падежей: «тимур в гостях», «лёва дома»
+  function visitTile(b, size, area) {
+    const label = `${name(b.who)} в гостях, ${name(b.host)} дома`;
+    if (size === "s") return `<button class="real-tile real-tile--map real-tile--s pressable" type="button" style="--area:${area}" aria-label="${esc(label)}">
+        ${mapImg()}${pinAt(b.host, 36, "59%", "50%", { state: "home" })}${pinAt(b.who, 36, "77%", "58%", { state: "staying", minutes: b.minutes }, 1)}
+        <span class="real-tile__say real-map__say">${nick(b.who)} в гостях, ${nick(b.host)} дома</span></button>`;
+    return `<button class="real-tile real-tile--map real-tile--visit real-tile--t pressable" type="button" style="--area:${area}" aria-label="${esc(label)}">
+        ${mapImg()}${pinAt(b.host, 52, "40%", "41%", { state: "home" })}${pinAt(b.who, 52, "66%", "49%", { state: "staying", minutes: b.minutes }, 1)}
+        <span class="real-shot__text"><span class="real-shot__name">${nick(b.who)}</span><span class="real-shot__place">в гостях, ${nick(b.host)} дома</span>${caps(hhmm(b.ts))}</span></button>`;
+  }
+  const visit = (b) => `<article class="mag-block real-map" data-io><button class="real-map__card real-map__card--visit pressable" type="button" aria-label="${esc(`${name(b.who)} в гостях, ${name(b.host)} дома`)}">
+      ${mapImg()}${pinAt(b.host, 52, "69%", "63%", { state: "home" })}${pinAt(b.who, 52, "82%", "76%", { state: "staying", minutes: b.minutes }, 1)}
+      <span class="real-map__text">${caps(`в гостях ${hhmm(b.ts)}`)}<span class="real-map__title">${line(`${nick(b.who)} в гостях`)}</span><span class="real-map__sub">${nick(b.host)} дома</span></span></button></article>`;
+
+  // встреча – единственная большая карта: пины дугой в правой трети, кольцо «здесь» (идёт сейчас – зелёное)
+  const MEET_ARC = { 2: [[-28, 0, 52, -4], [28, 0, 52, 4]], 3: [[-50, 0, 52, -4], [0, -6, 52, 0], [50, 0, 52, 4]],
+    5: [[-96, 10, 36, -6], [-50, 0, 52, -4], [0, -6, 52, 0], [50, 0, 52, 4], [96, 10, 36, 6]] };
+  function meet(b) {
+    const ids = b.who.slice(0, 5);
+    const arc = (MEET_ARC[ids.length] || MEET_ARC[ids.length >= 4 ? 5 : 3]).slice(0, ids.length);
+    const pins = arc.map(([dx, dy, size, r], i) => `<span class="mag-meet__pin" style="--dx:${dx}px;--dy:${dy}px;--r:${r}deg;--i:${i}">${pin(ids[i], size)}</span>`).join("");
+    const named2 = b.who.length === 2 && b.who.every(name);
+    const title = named2 ? line(`${nick(b.who[0])} и ${nick(b.who[1])}`) + line("вместе") : line(`${count(b.who.length, ["друг", "друга", "друзей"])} вместе`);
+    return `<article class="mag-block real-meet${b.live ? " real-meet--live" : ""}" data-io><button class="real-meet__card pressable" type="button" aria-label="${esc(`${strip(title)}${b.place ? `, ${b.place}` : ""}`)}">
+        <img class="real-meet__map" src="${A}/map/map-hd.webp" alt="">
+        <span class="real-meet__spot"><span class="mag-meet__ring" aria-hidden="true"></span>${pins}</span>
+        <span class="real-map__text">${caps(b.live ? "сейчас" : `встреча ${hhmm(b.ts)}`)}<span class="real-map__title">${title}</span>${b.place ? `<span class="real-map__sub">${esc(b.place)}</span>` : ""}</span>
+      </button></article>`;
+  }
+
+  // ответ на вопрос: стопка записок (вопрос, ответ внахлёст, стикер-вопрос); T – в сетке рядом с фото
+  const notes = (b) => `<span class="mag-notes__stack real-notes">
+      <span class="mag-note mag-note--q real-note">${esc(b.q)}</span>
+      <span class="mag-note mag-note--a real-note"><span class="mag-note__who">${sq(b.who, "real-note__face")}${nick(b.who)}</span>${esc(b.a)}</span>
+      <img class="mag-notes__sticker" src="${A}/stickers/question.webp" alt=""></span>`;
+  const answerSay = (b) => said(b.who, "ответил", "ответила", b.mine ? "на твой вопрос" : "на вопрос");
+  const answerTile = (b, area) => `<button class="real-tile real-tile--answer real-tile--t pressable" type="button" style="--area:${area}" aria-label="${esc(`${strip(answerSay(b))}: ${b.q} – ${b.a}`)}">
+      ${notes(b)}<span class="real-answer__text">${caps(`вопрос ${hhmm(b.ts)}`)}<span class="real-tile__say real-answer__say">${answerSay(b)}</span></span></button>`;
+  const answer = (b) => `<article class="mag-block real-answer" data-io><button class="real-answer__card pressable" type="button" aria-label="${esc(`${strip(answerSay(b))}: ${b.q} – ${b.a}`)}">
+      ${notes(b)}</button>${caps(`вопрос ${hhmm(b.ts)}`)}<h3 class="mag__mid real-buy__title">${answerSay(b)}</h3></article>`;
+
+  // blink vip – покупка: фото, звезда со свечением, логотип внахлёст
+  const vipSay = (b) => said(b.who, "купил", "купила", "blink vip");
+  const vip = (b) => `<article class="mag-block real-buy real-vip" data-io>
+      <button class="real-buy__art pressable" type="button" aria-label="${esc(strip(vipSay(b)))}"><span class="real-vip__stage">
+        <span class="real-cell__glow real-vip__glow" aria-hidden="true"><img src="${A}/market/vip-star.png" alt=""></span>
+        ${sq(b.who, "real-vip__photo")}<img class="real-vip__star real-cell__art" src="${A}/market/vip-star.png" alt=""><img class="real-vip__logo" src="${A}/market-hub/item/vip-logo.png" alt="">
+      </span></button>
+      ${caps(`blink vip ${hhmm(b.ts)}`)}<h3 class="mag__mid real-buy__title">${vipSay(b)}</h3>${want({ type: "vip" })}</article>`;
+  const vipTile = (b, size, area) => `<button class="real-tile real-tile--buy real-tile--vip real-tile--${size === "s" ? "s" : "s real-tile--tall"} pressable" type="button" style="--area:${area}" aria-label="${esc(strip(vipSay(b)))}">
+      <span class="real-cell__glow real-tile__glow" aria-hidden="true"><img src="${A}/market/vip-star.png" alt=""></span><img class="real-cell__art real-tile__item" src="${A}/market/vip-star.png" alt="">
+      ${faces2([b.who], "real-tile__face")}<span class="real-tile__say">${vipSay(b)}</span></button>`;
+
+  // день рождения: gradients/08 – пятно слева за фото, правая половина тёмная под текст; коробки нет
+  const bday = (b) => `<article class="mag-block real-bday" data-io><div class="real-bday__card">
+      ${sq(b.who, "real-bday__photo")}
+      <span class="real-bday__text">${caps("день рождения")}<span class="real-bday__name">${nick(b.who)}</span>
+        <button class="mag-act real-bday__act pressable" type="button" data-want>подарить</button></span>
+    </div></article>`;
+
+  // поездка: gradients/11, 3D-достопримечательность города в правой трети, пин у подножия; нет модели – пин в трети
+  const trip = (b) => `<article class="mag-block mag-trip real-trip" data-io>
+      <button class="mag-trip__card pressable" type="button" aria-label="${esc(`${name(b.who)} ${b.city}, ${b.km} км от дома`)}">
+        ${b.land ? `<img class="mag-trip__land" src="${esc(b.land)}" alt="">` : ""}
+        <span class="mag-trip__pin${b.land ? "" : " real-trip__pin--alone"}">${pin(b.who, 52, { state: "staying" })}</span>
+        <span class="mag-trip__text">${caps(`поездка ${hhmm(b.ts)}`)}<span class="real-trip__title">${line(nick(b.who))}${line(esc(b.city))}</span>
+          ${b.km ? `<span class="real-pill real-trip__km">${b.km}${NB}км от дома</span>` : ""}</span>
+      </button></article>`;
+
+  // чат школы: заголовок и пара баблов под ним; шесть реплик листаются по одной, пока блок в экране
+  function chat(b) {
+    const row = ([id, text], i) => `<span class="mag-chat__row${i % 2 ? " mag-chat__row--shift" : ""}">${sq(id, "real-chat__face")}
+        <span class="mag-chat__body"><span class="mag-chat__nick">${esc(name(id))}</span><span class="bubble bubble--in mag-chat__bubble">${esc(text)}</span></span></span>`;
+    const loop = b.msgs.length === 6;
+    const rows = (loop ? [...b.msgs, ...b.msgs.slice(0, 3)] : b.msgs.slice(-2)).map(row).join("");
+    const school = esc(b.school).replace(/^школа/, "школы");                   // «школа № 564» → капс «чат школы № 564»
+    return `<article class="mag-block mag-chat real-chat" data-io>
+      <button class="mag-chat__btn pressable" type="button" aria-label="${esc(`чат ${b.school}: ${b.count} новых сообщений`)}">
+        ${caps(`чат ${school} ${hhmm(b.ts)}`)}
+        <span class="mag__mid real-chat__title">${count(b.count, ["новое сообщение", "новых сообщения", "новых сообщений"])}</span>
+        <span class="mag-chat__window${b.msgs.length < 2 ? " real-chat__window--one" : ""}"><span class="mag-chat__list${loop ? "" : " real-chat__list--still"}">${rows}</span></span>
+      </button>
+      <button class="mag-act mag-act--under pressable" type="button">перейти в школу</button></article>`;
+  }
+
+  // возможные друзья – не событие: карусель карточек экрана друзей после первого дня
+  const suggestions = (list) => `<section class="mag-block feed-carousel mag-carousel real-suggest" aria-label="возможные друзья">
+      <h2 class="mag-day real-suggest__head">возможные друзья</h2>
+      <div class="feed-carousel__track">${list.map((s) => `<div class="suggestion"><div class="suggestion__card">
+          <img class="suggestion__pattern" src="${A}/icons/star-pattern.svg" alt="">
+          <span class="suggestion__name">${esc(name(s.id))}</span>
+          ${P[s.id].photo ? `<img class="suggestion__photo real-suggest__photo" src="${esc(P[s.id].photo)}" alt="">` : `<span class="suggestion__placeholder" aria-hidden="true"><span>${esc(name(s.id))}</span></span>`}
+          <button class="button button--primary suggestion__action pressable" type="button" data-add aria-pressed="false">добавить</button></div>
+        ${s.mutual.length ? `<span class="suggestion__mutual"><span class="face-stack" aria-hidden="true">${s.mutual.slice(0, 2).map((m) => face(m, "face-stack__img")).join("")}</span>${count(s.mutual.length, ["общий", "общих", "общих"])}</span>` : ""}
+      </div>`).join("")}</div></section>`;
+
   // ── Модульная сетка дня: плитки T (175 × 311), S (175 × 151.5), W (358 × 151.5) ──
   const SPAN = { stack: ["t", "s", "s"], duo: ["t", "t"], chess: ["t", "s", "s", "t"], shelf: ["t", "t", "w"] };
   const AREA = { stack: ["t", "a", "b"], duo: ["t", "u"], chess: ["t", "a", "b", "u"], shelf: ["t", "u", "w"] };
@@ -266,6 +390,10 @@
       return shot(b.who, s, { cls: `real-shot--half real-tile real-tile--${size}`, name: first, pill: b.kind === "story" && first ? count(b.shots.length, ["место", "места", "мест"]) : "", style: `--area:${area}` });
     }
     if (b.kind === "rides") return rideTile(b, size, area);
+    if (b.kind === "home") return homeTile(b, size, area);
+    if (b.kind === "visit") return visitTile(b, size, area);
+    if (b.kind === "answer") return answerTile(b, area);
+    if (b.kind === "vip") return vipTile(b, size, area);
     if (b.kind === "friends") return loveTile(b, area);
     return buyTile(b, size, area);
   }
@@ -288,6 +416,14 @@
       case "story": return story(b);
       case "rides": return rides(b);
       case "grid": return gridBlock(b);
+      case "bday": return bday(b);
+      case "trip": return trip(b);
+      case "meet": return meet(b);
+      case "home": return home(b);
+      case "visit": return visit(b);
+      case "answer": return answer(b);
+      case "vip": return vip(b);
+      case "chat": return chat(b);
     }
     return "";
   }
@@ -301,6 +437,7 @@
   feed.days.forEach((d, i) => {
     html += dayHead(d.title, d.date, !feed.fresh.length && i === 0);
     html += d.blocks.map(block).join("");
+    if (i === 0 && feed.suggest?.length) html += suggestions(feed.suggest);   // после первого дня, один раз
   });
   if (!html)
     html = `<div class="feed__empty"><div class="empty-state">
@@ -346,10 +483,19 @@
   mountRides();
   addEventListener("feedride", mountRides);
 
+  // «добавить» в возможных друзьях – меняется на галочку на месте
+  $("#list").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-add]");
+    if (!b || b.getAttribute("aria-pressed") === "true") return;
+    b.setAttribute("aria-pressed", "true");
+    b.classList.replace("button--primary", "button--secondary");
+    b.innerHTML = '<i class="icon icon--check" aria-label="заявка отправлена"></i>';
+  });
+
   // «хочу такой»: экрана товара в задаче нет – предмет только отвечает на нажатие
   $("#list").addEventListener("click", (e) => {
     const b = e.target.closest("[data-want]");
-    const art = b?.closest(".real-buy")?.querySelector(".real-cell__art, .real-frame");
+    const art = b?.closest(".real-buy")?.querySelector(".real-cell__art, .real-frame") || b?.closest(".real-bday")?.querySelector(".real-bday__photo");
     if (!art || !motion()) return;
     art.classList.remove("is-knock"); void art.offsetWidth; art.classList.add("is-knock");
   });
