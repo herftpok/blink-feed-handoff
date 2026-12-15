@@ -10,8 +10,7 @@
     2
    ],
    "data": {
-    "live": true,
-    "place_name": "парк горького"
+    "live": true
    }
   },
   {
@@ -201,7 +200,7 @@
     3
    ],
    "data": {
-    "city": "в казани",
+    "city": "казань",
     "km": 720,
     "landmark_url": "../../assets/landmarks/kazan-tower.webp"
    }
@@ -219,8 +218,7 @@
     5
    ],
    "data": {
-    "live": false,
-    "place_name": "парк горького"
+    "live": false
    }
   },
   {

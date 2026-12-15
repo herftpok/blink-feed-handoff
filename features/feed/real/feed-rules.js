@@ -167,7 +167,7 @@
         note("встреча", "та же пара «в гостях» – встречу не показываем"); continue;
       }
       if (list.length > 1) note("встречи дня", `${list.length} → одна группа`);
-      add({ kind: "meet", who, live: list.some((x) => x.d.live), place: list[0].d.place_name || "", prio: list[0].prio + Math.min(3, who.length - 2) }, list);
+      add({ kind: "meet", who, live: list.some((x) => x.d.live), prio: list[0].prio + Math.min(3, who.length - 2) }, list);
     }
     // чат: один блок на школу в день – сообщения суммой, последние 6 реплик
     for (const list of group(ev.filter((x) => x.type === "chat"), (x) => `${x.d.school}:${dayKey(x.ts)}`).values()) {

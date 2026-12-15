@@ -991,7 +991,7 @@
 
 .real-map__text .real-pill { margin-bottom: var(--space-4); }
 .real-map__text .mag__caps { margin: 0; color: var(--color-text); opacity: 0.8; }
-.real-map__text .mag__caps--new { color: var(--color-pink); opacity: 1; }
+.mag-block .real-map__text .mag__caps.mag__caps--new { color: var(--color-text); opacity: 1; }                                        /* на карте розовый не читается: новое – белым */
 .real-map__title { max-width: 100%; font: var(--type-banner-title); color: var(--color-text); }
 .real-map__sub { font: var(--type-caption); color: var(--color-text); opacity: 0.8; }
 
@@ -1016,22 +1016,18 @@
 .real-meet .real-map__text { left: var(--space-24); right: var(--space-24); bottom: var(--space-20); }
 .real-meet__card::after { inset: 12% 0 0; }                                               /* под двухстрочным заголовком – плотнее */
 .real-meet .real-map__title { font: var(--type-section-title); letter-spacing: var(--tracking-section); }
-.real-meet:not(.real-meet--live) .mag-meet__ring { display: none; }
-.real-meet--live .mag-meet__ring { border-color: var(--color-online); }                 /* идёт сейчас – зелёное кольцо, а не розовый текст */
 
 /* ответ на вопрос: записки стенда (.mag-note); T – стопка сверху, капс и фраза снизу */
-.real-tile--answer { padding: var(--space-16) var(--space-10) 0; background: var(--color-surface-card); }
+.real-tile--answer { display: flex; flex-direction: column; padding: var(--space-16) var(--space-10) var(--space-14); background: var(--color-surface-card); }
 .real-notes { gap: 0; }
 .real-tile--answer .real-note { width: 140px; padding: var(--space-8) var(--space-10); font: var(--type-note); }
 .real-tile--answer .mag-note--q { display: -webkit-box; overflow: hidden; padding-top: var(--space-20); padding-bottom: var(--space-16); -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
 .real-tile--answer .mag-note--a { width: 128px; margin-top: calc(-1 * var(--space-12)); }
 .real-note__face { flex-shrink: 0; width: 22px; height: 22px; border-width: 2px; }
+/* подпись идёт потоком под записками, а не поверх: записки на неё не налезают */
 .real-answer__text {
-  position: absolute;
-  left: var(--space-14);
-  right: var(--space-14);
-  bottom: var(--space-14);
-  z-index: 2;
+  margin-top: auto;
+  padding: var(--space-12) var(--space-4) 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -1109,7 +1105,8 @@
 .real-trip__pin--alone { left: 72%; bottom: 40%; }
 
 /* чат школы: без подложки, капс, одна строка заголовка, окно на две реплики */
-.real-chat__title { margin-top: var(--space-6); }
+.real-chat__school { font: var(--type-item-text); color: var(--color-text-muted); }       /* название школы как пришло, без «чат школы…» */
+.real-chat__title { margin-top: var(--space-4); }
 .real-chat__face { flex-shrink: 0; width: 28px; height: 28px; border-width: 2px; }
 .real-chat__window--one { height: 52px; }
 .feed--motion .is-live .real-chat__list--still { animation: none; }   /* меньше шести реплик – без прокрутки */

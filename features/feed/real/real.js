@@ -252,7 +252,7 @@
       ${mapImg()}${pinAt(b.host, 52, "69%", "63%", { state: "home" })}${pinAt(b.who, 52, "82%", "76%", { state: "staying", minutes: b.minutes }, 1)}
       <span class="real-map__text">${caps(`в гостях ${hhmm(b.ts)}`)}<span class="real-map__title">${line(`${nick(b.who)} в гостях`)}</span><span class="real-map__sub">${nick(b.host)} дома</span></span></button></article>`;
 
-  // встреча – единственная большая карта: пины дугой в правой трети, кольцо «здесь» (идёт сейчас – зелёное)
+  // встреча – единственная большая карта: пины дугой в правой трети. Место неизвестно (только координаты) – без подписи
   const MEET_ARC = { 2: [[-28, 0, 52, -4], [28, 0, 52, 4]], 3: [[-50, 0, 52, -4], [0, -6, 52, 0], [50, 0, 52, 4]],
     5: [[-96, 10, 36, -6], [-50, 0, 52, -4], [0, -6, 52, 0], [50, 0, 52, 4], [96, 10, 36, 6]] };
   function meet(b) {
@@ -261,10 +261,10 @@
     const pins = arc.map(([dx, dy, size, r], i) => `<span class="mag-meet__pin" style="--dx:${dx}px;--dy:${dy}px;--r:${r}deg;--i:${i}">${pin(ids[i], size)}</span>`).join("");
     const named2 = b.who.length === 2 && b.who.every(name);
     const title = named2 ? line(`${nick(b.who[0])} и ${nick(b.who[1])}`) + line("вместе") : line(`${count(b.who.length, ["друг", "друга", "друзей"])} вместе`);
-    return `<article class="mag-block real-meet${b.live ? " real-meet--live" : ""}" data-io><button class="real-meet__card pressable" type="button" aria-label="${esc(`${strip(title)}${b.place ? `, ${b.place}` : ""}`)}">
+    return `<article class="mag-block real-meet${b.live ? " real-meet--live" : ""}" data-io><button class="real-meet__card pressable" type="button" aria-label="${esc(strip(title))}">
         <img class="real-meet__map" src="${A}/map/map-hd.webp" alt="">
-        <span class="real-meet__spot"><span class="mag-meet__ring" aria-hidden="true"></span>${pins}</span>
-        <span class="real-map__text">${caps(b.live ? "сейчас" : `встреча ${hhmm(b.ts)}`)}<span class="real-map__title">${title}</span>${b.place ? `<span class="real-map__sub">${esc(b.place)}</span>` : ""}</span>
+        <span class="real-meet__spot">${pins}</span>
+        <span class="real-map__text">${caps(b.live ? "сейчас" : `встреча ${hhmm(b.ts)}`)}<span class="real-map__title">${title}</span></span>
       </button></article>`;
   }
 
@@ -298,9 +298,9 @@
         <button class="mag-act real-bday__act pressable" type="button" data-want>подарить</button></span>
     </div></article>`;
 
-  // поездка: gradients/11, 3D-достопримечательность города в правой трети, пин у подножия; нет модели – пин в трети
+  // поездка: город в именительном – падежей с бэка не будет («лёва» / «казань»); gradients/11, 3D-достопримечательность города в правой трети, пин у подножия; нет модели – пин в трети
   const trip = (b) => `<article class="mag-block mag-trip real-trip" data-io>
-      <button class="mag-trip__card pressable" type="button" aria-label="${esc(`${name(b.who)} ${b.city}, ${b.km} км от дома`)}">
+      <button class="mag-trip__card pressable" type="button" aria-label="${esc(`${name(b.who)}, ${b.city}, ${b.km} км от дома`)}">
         ${b.land ? `<img class="mag-trip__land" src="${esc(b.land)}" alt="">` : ""}
         <span class="mag-trip__pin${b.land ? "" : " real-trip__pin--alone"}">${pin(b.who, 52, { state: "staying" })}</span>
         <span class="mag-trip__text">${caps(`поездка ${hhmm(b.ts)}`)}<span class="real-trip__title">${line(nick(b.who))}${line(esc(b.city))}</span>
@@ -313,10 +313,9 @@
         <span class="mag-chat__body"><span class="mag-chat__nick">${esc(name(id))}</span><span class="bubble bubble--in mag-chat__bubble">${esc(text)}</span></span></span>`;
     const loop = b.msgs.length === 6;
     const rows = (loop ? [...b.msgs, ...b.msgs.slice(0, 3)] : b.msgs.slice(-2)).map(row).join("");
-    const school = esc(b.school).replace(/^школа/, "школы");                   // «школа № 564» → капс «чат школы № 564»
     return `<article class="mag-block mag-chat real-chat" data-io>
       <button class="mag-chat__btn pressable" type="button" aria-label="${esc(`чат ${b.school}: ${b.count} новых сообщений`)}">
-        ${caps(`чат ${school} ${hhmm(b.ts)}`)}
+        <span class="real-chat__school">${esc(b.school)}</span>
         <span class="mag__mid real-chat__title">${count(b.count, ["новое сообщение", "новых сообщения", "новых сообщений"])}</span>
         <span class="mag-chat__window${b.msgs.length < 2 ? " real-chat__window--one" : ""}"><span class="mag-chat__list${loop ? "" : " real-chat__list--still"}">${rows}</span></span>
       </button>
