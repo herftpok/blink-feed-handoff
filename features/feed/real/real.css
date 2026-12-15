@@ -1120,3 +1120,85 @@
 @media (prefers-reduced-motion: reduce) {
   .real-img { transition: none; }
 }
+
+/* ── Раунд 21: третий юзер ─────────────────────────────────────────────────────────────────────── */
+/* встреча: каждая карта со своего места подложки, а не одна и та же «спбгу» */
+.real-meet__map { object-position: var(--pos, 30% 92%); }
+
+/* несколько гостей у одного хозяина – большая карта встречи 358 × 240, пины вокруг дома */
+.real-visits .real-pin { z-index: 2; }
+.real-visits .real-map__sub { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* поездка без модели города: расстояние крупным числом слева внизу, пин в правой трети */
+.real-trip__title--long { font: var(--type-banner-title); }   /* «лос-анджелес» – обе строки мельче, без переноса по слогам */
+.real-trip__title { hyphens: none; overflow-wrap: normal; }
+.real-trip__far { position: absolute; left: var(--space-24); bottom: var(--space-20); z-index: 2; }
+.real-trip__num { flex-wrap: wrap; row-gap: 0; }
+.real-trip--far .real-trip__pin--alone { left: 76%; bottom: 34%; }
+
+/* гости профиля: та же карточка, что у дружбы, но без градиента – тёмная, глаза-стикер за лицами */
+.real-guests__card::before { background-image: url("../../../assets/gradients/16.webp"); transform: rotate(180deg); }   /* яркое – вверх вправо под лица, под текстом тёмное */   /* свой градиент, не дружбы (92) */
+.real-guests__eyes { position: absolute; left: var(--space-20); top: var(--space-20); width: 112px; height: 112px; transform: rotate(-8deg); }
+.feed--motion .is-in .real-guests__eyes { animation: feed-pop-in 0.45s var(--ease-spring) both; }
+/* ночная карта уже тёмная: затемнение только под текстом */
+.real-meet__card:has(.real-meet__map--night)::after { inset: 45% 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .real-guests__eyes { animation: none !important; }
+}
+/* заголовок покупки: ник целиком, перенос строкой, а не «egorusch…» */
+.real-buy__title .real-nick { display: inline; max-width: none; }
+
+/* ── Раунд 21, правки по скринам ──────────────────────────────────────────────────────────── */
+/* возможные друзья: заголовок секции, а не дня – меньше и без наклона */
+.real-suggest__head { margin: 0 var(--gutter) var(--space-12); font: var(--type-section-title); letter-spacing: var(--tracking-section); color: var(--color-text); }
+.real-suggest__track { display: flex; gap: var(--space-8); padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gutter); }
+.real-suggest__track::-webkit-scrollbar { display: none; }
+/* размеры – как у карточки на экране друзей (friends.css .suggestion: 114 × 168, кнопка 32) */
+.real-sg { display: flex; flex: 0 0 114px; flex-direction: column; align-items: center; gap: var(--space-6); scroll-snap-align: start; }
+.real-sg__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 114px;
+  height: 168px;
+  padding: var(--space-10) var(--space-6) var(--space-6);
+  overflow: hidden;
+  border-radius: var(--radius-20);
+  background: var(--color-surface-card);
+}
+.real-sg__pattern { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; pointer-events: none; }
+.real-sg__name { position: relative; width: 100%; min-height: 16px; overflow: hidden; font: var(--type-card-name); color: var(--color-text); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.real-sg__photo { flex: none; width: 72px; height: 72px; margin: var(--space-6) 0 var(--space-8); border-width: 2.5px; transform: rotate(-4deg); }
+.real-sg__photo--r { transform: rotate(4deg); }
+.real-sg__add { position: relative; width: 100%; height: 32px; margin-top: auto; padding: 0; border-radius: var(--radius-14); font: var(--type-button-compact); letter-spacing: 0; }   /* 20 − 6 */
+.real-sg__mutual { display: inline-flex; align-items: center; gap: var(--space-6); white-space: nowrap; font: var(--type-compact); color: var(--color-text-muted); }
+.real-sg__faces { display: inline-flex; padding-left: 4.5px; }
+.real-sg__mface { width: 18px; height: 18px; margin-left: -4.5px; border-width: 1px; border-color: var(--color-bg); border-radius: var(--radius-squircle); }
+
+/* поездка: фото человека крупно (104, наклон) и ник белой плашкой под ним; заголовок – город */
+.real-trip__who { position: absolute; left: 70%; bottom: 52px; z-index: 2; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
+.real-trip__who--far { bottom: 96px; }
+.real-trip__face { width: 104px; height: 104px; border-width: 4px; transform: rotate(5deg); }
+.real-trip__chip { margin-top: -10px; position: relative; max-width: 150px; padding: var(--space-4) var(--space-10); border-radius: var(--radius-14); background: var(--color-text); color: var(--color-text-on-light); font: var(--type-button-compact); transform: rotate(-3deg); }
+.real-trip__chip .real-nick { display: block; max-width: 130px; color: inherit; }
+.real-trip__title .real-line { white-space: nowrap; }
+.feed--motion .is-in .real-trip__who { animation: feed-pop-in 0.45s var(--ease-spring) 0.2s both; }
+
+/* обводка у маленьких лиц и пинов тоньше: 3 pt на 28–36 съедает фото */
+#screen-feed .pin--36 { --pin-avatar-bottom: 2.4px; }
+.real-tile__face, .real-shot__face, .real-stack__face, .real-corner, .real-chat__face, .real-note__face, .real-solo__face { border-width: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .real-trip__who { animation: none !important; }
+}
+.real-buy__title .real-nick { overflow-wrap: anywhere; }   /* длинный ник без пробелов переносится, а не вылезает */
+
+/* стиль карты в витрине – без упаковки: сам снимок, скруглённый, в белой обводке; цена под ним */
+.real-cell--map { display: flex; flex-direction: column; align-items: center; gap: var(--space-10); overflow: visible; background: none; }
+.real-cell--map .real-cell__item { position: relative; inset: auto; display: block; width: 100%; }
+.real-cell--map .real-cell__art { display: block; width: 100%; aspect-ratio: 1; max-height: none; object-fit: cover; border: 3px solid var(--color-text); border-radius: var(--radius-24); }
+.real-cell--map .real-cell__price { position: relative; inset: auto; }
+/* в плитке снимок стиля – квадрат с полями, лица на его углу, цена под ним; высота как у пакета соседней плитки */
+.real-tile__cell.real-cell--map { justify-content: center; padding: 0 var(--space-12); }
+.real-tile__cell.real-cell--map .real-cell__art { transform: rotate(-3deg); }
