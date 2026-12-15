@@ -1,0 +1,3 @@
+# ответы бэка с живыми людьми для features/feed/real.html – не публикуем
+*.local.json
+.DS_Store

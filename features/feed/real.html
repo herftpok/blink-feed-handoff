@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <title>Blink – лента на реальных данных</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/base.css">
+  <link rel="stylesheet" href="../../styles/icons.css">
+  <link rel="stylesheet" href="../../styles/components.css">
+  <link rel="stylesheet" href="../../styles/screens/map.css">
+  <link rel="stylesheet" href="../../styles/screens/friends.css">
+  <link rel="stylesheet" href="feed.css">
+  <link rel="stylesheet" href="real/real.css">
+</head>
+<body>
+<!-- Примерка: ответ /activities/feed (real/data.local.json, в git не идёт – там живые люди) по правилам
+     real/feed-rules.js. Только локально: страница не деплоится -->
+<div class="stage stage--solo">
+  <header class="stage__head">
+    <h1 class="stage__title">лента на реальных данных</h1>
+    <p class="stage__lead">ответ бэка за неделю, собранный по правилам</p>
+  </header>
+
+  <div class="stage__body">
+    <div class="device">
+      <main class="app app--solo has-push" id="app" data-status="dark" data-home="dark">
+        <div class="status-bar" aria-hidden="true">
+          <img class="status-bar__time" src="../../assets/system/status-time.png" alt="">
+          <img class="status-bar__island" src="../../assets/system/live-activity.png" alt="">
+          <img class="status-bar__icons" src="../../assets/system/status-icons.png" alt="">
+        </div>
+        <section class="screen screen--push feed feed--mag is-open" id="screen-feed" aria-label="лента">
+          <header class="feed__head" id="feed-head">
+            <h2 class="screen-title">лента</h2>
+          </header>
+          <div class="screen__scroll feed__scroll" id="scroll">
+            <div class="feed__list" id="list"></div>
+          </div>
+        </section>
+        <div class="home-indicator" aria-hidden="true"></div>
+      </main>
+    </div>
+
+    <aside class="spec real-log" aria-label="что сделано с данными">
+      <h2 class="spec__head">что сделано с данными</h2>
+      <div id="log"></div>
+    </aside>
+  </div>
+</div>
+
+<script src="../../scripts/pin.js"></script>
+<script src="../tracks/data.js"></script>
+<script src="real/feed-rules.js"></script>
+<script src="real/real.js"></script>
+<script type="module" src="feed-ride.js"></script>
+</body>
+</html>

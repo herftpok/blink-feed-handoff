@@ -1,0 +1,943 @@
+/* Примерка ленты на реальных данных, раунд 15 (решение ui-designer): у блока одна сцена, вся информация
+   на ней или вплотную к ней. Холст 390, колонка 358; координаты внутри сцен – из решения, в системе блока.
+   Анимации – только под .feed--motion: .is-in один раз по появлению, .is-live – пока блок в экране. */
+
+/* токены примерки – кандидаты в tokens.css, если формы пойдут в прототип */
+.feed--mag {
+  --real-hex-caption: italic 700 16px/0.95 var(--font-text);       /* подпись гекса – типографика от пользователя, −0.5 px */
+  --real-hex-stroke: 7px;                                           /* обводка подписи 3.5 pt наружу – эталон hex/сегодня вписка… */
+  --real-cell-sum: italic 700 20px/1 var(--font-ui);                /* цена в ячейке – .is-lesha .mh-scard__sum */
+  --real-ride-num: 800 64px/64px var(--font-ui);                    /* скорость лидера заезда: крупнее --type-pack-hero 40 */
+  --real-photo-radius: 28px;                                        /* фото чекина соло – как .mag-photo */
+  --real-grid-gap: var(--space-8);                                  /* модульная сетка дня, раунд 16 */
+  --real-tile-radius: var(--radius-24);
+  --real-solo-w: 233px;                                             /* соло-чекин 233 × 414 (9:16) */
+}
+
+/* картинки с CDN: тёмная подложка сразу, фото проявляется по загрузке; битое – подложка остаётся */
+.real-img { background: var(--color-surface-raised); opacity: 0; transition: opacity var(--duration-screen) var(--ease-emphasized); }
+.real-img.is-loaded { opacity: 1; }
+.real-img.is-broken { visibility: hidden; }
+
+/* внутри абсолютных сцен общий img { max-width: 100% } не нужен: размеры заданы явно */
+.real-gift__card img,
+.real-cell img,
+.real-shot img { max-width: none; }
+
+/* ник – одна строка с многоточием */
+.real-nick {
+  display: inline-block;
+  font: inherit;                                    /* .feed-nick задаёт свой кегль – в заголовках имя того же размера, что фраза */
+  color: inherit;
+  max-width: 150px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+/* строка заголовка: своё многоточие, «и» уходит на строку второго имени */
+.real-line {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.real-line .real-nick { display: inline; max-width: none; }
+
+/* человек вне карты – фото-сквиркл со своей белой рамкой (правило 32) */
+.real-sq {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 3px solid var(--color-text);
+  border-radius: var(--radius-squircle);
+  background: var(--color-surface-raised);
+}
+
+/* пока фото грузится – первая буква имени на подложке */
+.real-sq::before {
+  content: attr(data-l);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: var(--type-friend-name);
+  color: var(--color-text-secondary);
+  text-transform: lowercase;
+}
+
+.real-sq__img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.real-sq .feed__initial { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+
+/* белая пилюля: «5 мест», «6 разгонов» */
+.real-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-14);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-button-compact);
+  white-space: nowrap;
+}
+
+/* цена в тексте: монета без слова, неразрывно с числом */
+.real-price { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; vertical-align: bottom; }
+.real-price__coin { width: 22px; height: 22px; }
+.mag-hex__title .real-price__coin { width: 18px; height: 18px; }
+
+/* ── Чекин: всё на фото ──────────────────────────────────────────── */
+.real-shot {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-24);
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.real-shot__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.real-shot::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 0;
+  background: linear-gradient(180deg, transparent, var(--feed-photo-shade));   /* затемнение фото – как .mag-photo::after */
+  pointer-events: none;
+}
+
+.real-shot__face {
+  position: absolute;
+  left: var(--space-10);
+  top: var(--space-10);
+  z-index: 1;
+  width: 32px;
+  height: 32px;
+  border-width: 2px;
+}
+
+.real-shot__pill { position: absolute; right: var(--space-10); top: var(--space-12); z-index: 1; }
+
+.real-shot__text {
+  position: absolute;
+  left: var(--space-14);
+  right: var(--space-14);
+  bottom: var(--space-14);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.real-shot__name {
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--type-banner-title);
+  color: var(--color-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.real-shot__name .real-nick { display: inline; max-width: none; }
+
+.real-shot__place {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--type-caption);
+  color: var(--color-text);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.real-shot .mag__caps { margin-top: var(--space-2); color: var(--color-text); opacity: 0.8; }
+.real-shot .mag__caps--new { color: var(--color-pink); opacity: 1; }
+
+/* один чекин – 9:16 на всю колонку */
+.real-shot--one { width: 100%; height: 636px; border-radius: var(--real-photo-radius); }   /* 358 × 16 / 9 */
+.real-shot--one .real-shot__face { left: var(--space-12); top: var(--space-12); width: 44px; height: 44px; border-radius: var(--radius-16); }   /* 28 − 12, концентрично */
+.real-shot--one .real-shot__text { left: var(--space-20); right: var(--space-20); bottom: var(--space-20); }
+.real-shot--one .real-shot__name { font: var(--type-section-title); letter-spacing: var(--tracking-section); }
+.real-shot--one .real-shot__place { font: var(--type-item-text); opacity: 0.8; }
+
+.real-shot--half { width: 100%; aspect-ratio: 9 / 16; }
+.real-shot--strip { flex-shrink: 0; width: 220px; height: 391px; scroll-snap-align: start; }   /* 220 × 16 / 9 */
+
+.feed--motion .is-in .real-shot--one .real-shot__img { animation: mag-land 0.7s var(--ease-emphasized) both; }
+.feed--motion .is-in .real-shot__face { animation: feed-pop-in 0.45s var(--ease-spring) 0.15s both; }
+.feed--motion .is-in .real-shot__text { animation: feed-rise var(--duration-screen) var(--ease-emphasized) 0.2s both; }
+.feed--motion .is-in .real-shot--strip { animation: feed-fade var(--duration-screen) var(--ease-emphasized) var(--delay, 0s) both; }
+
+/* лента мест с вылетом за правый край */
+.real-story { margin: 0; }
+
+.real-strip {
+  display: flex;
+  gap: var(--space-8);
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: var(--gutter);
+  scrollbar-width: none;
+}
+
+.real-strip::-webkit-scrollbar { display: none; }
+
+/* ── Пары: две половины по 175 ───────────────────────────────────── */
+.real-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--space-8);
+  text-align: left;
+}
+
+/* ── Дружба: отражённый gradients/92 – свечение справа сверху за фото, тёмное слева внизу под текст ── */
+.real-love__card {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  height: 288px;
+  overflow: hidden;
+  border-radius: var(--mag-radius);
+  background: var(--color-bg);
+  text-align: left;
+}
+
+.real-love__card--names { height: 320px; }
+
+.real-love__card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../../../assets/gradients/92.webp") center / cover no-repeat;
+  transform: scaleX(-1);
+}
+
+.real-love__a,
+.real-love__b {
+  position: absolute;
+  width: 128px;
+  height: 128px;
+  border-width: 4px;
+}
+
+.real-love__a { left: 86px; top: 24px; transform: rotate(-6deg); }
+.real-love__b { left: 198px; top: 44px; z-index: 1; transform: rotate(5deg); }
+
+.real-love__hero {
+  position: absolute;
+  left: var(--space-24);
+  top: var(--space-24);
+  width: 120px;
+  height: 120px;
+  border-width: 4px;
+  transform: rotate(-5deg);
+}
+
+.real-love__face {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: calc(1 + var(--i));
+  width: var(--s);
+  height: var(--s);
+  transform: rotate(var(--r));
+}
+
+.real-love__more {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-squircle);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-stat-label);
+  transform: rotate(-4deg);
+}
+
+.real-love__text {
+  position: absolute;
+  left: var(--space-24);
+  right: var(--space-24);
+  bottom: var(--space-24);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.real-love__text .mag__caps { color: var(--color-text); opacity: 0.7; }
+.real-love__text .mag__caps--new { color: var(--color-pink); opacity: 1; }
+
+.real-love__title {
+  max-width: 100%;
+  margin-top: var(--space-8);
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section);
+  color: var(--color-text);
+}
+
+.real-love__names {
+  max-width: 100%;
+  margin-top: var(--space-4);
+  overflow: hidden;
+  font: var(--type-item-text);
+  color: var(--color-text);
+  opacity: 0.7;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.feed--motion .is-in .real-love__b { animation: mag-meet-in 0.6s var(--ease-spring) both; }
+.feed--motion .is-in .real-love__face,
+.feed--motion .is-in .real-love__more { animation: feed-pop-in 0.45s var(--ease-spring) calc(0.2s + var(--i) * 0.12s) both; }
+
+/* ── Подарок: карточка 358 × 324 на gradients/95, предмет с лицом дарителя на фото получателя ── */
+.real-gift__card {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 100%;
+  height: 324px;
+  overflow: hidden;
+  border-radius: var(--mag-radius);
+  background: var(--color-bg) url("../../../assets/gradients/95.webp") center / cover no-repeat;
+  text-align: left;
+}
+
+.real-gift__text {
+  position: absolute;
+  left: var(--space-28);
+  right: var(--space-28);
+  top: var(--space-28);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.real-gift__title {
+  overflow: hidden;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section);
+  color: var(--color-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.real-gift__title .real-nick { max-width: 160px; }
+
+.real-gift__receiver {
+  position: absolute;
+  left: 166px;
+  top: 112px;
+  width: 148px;
+  height: 148px;
+  border-width: 4px;
+  transform: rotate(4deg);
+}
+
+/* ник получателя – плашка как в профиле (.feed-pf__chip) */
+.real-gift__chip {
+  position: absolute;
+  left: 240px;
+  top: 244px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  max-width: 220px;
+  height: 32px;
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-14);
+  background: var(--gradient-chip-light);
+  box-shadow: var(--shadow-chip);
+  color: var(--color-text-on-chip);
+  font: var(--type-username);
+  transform: translateX(-50%) rotate(-3deg);
+}
+
+.real-gift__chip .real-nick { max-width: 192px; }
+
+.real-gift__fly { position: absolute; left: 40px; top: 80px; z-index: 3; width: 166px; height: 132px; }
+
+.real-gift__item {
+  position: absolute;
+  left: 38px;
+  top: 4px;
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  transform: rotate(-10deg);
+  filter: var(--shadow-sticker-hit);
+}
+
+.real-gift__giver {
+  position: absolute;
+  left: 14px;                                       /* бирка на левом крае предмета, а не рядом с ним */
+  top: 40px;
+  z-index: 1;
+  width: 64px;
+  height: 64px;
+  transform: rotate(-8deg);
+}
+
+.feed--motion .is-in .real-gift__fly { animation: real-fly 0.6s var(--ease-spring) both; }
+.feed--motion .is-in .real-gift__receiver { animation: real-take var(--duration-screen) var(--ease-emphasized) 0.5s; }
+.feed--motion .is-in .real-gift__chip { animation: real-chip-in 0.45s var(--ease-spring) 0.6s both; }
+.feed--motion .is-live .real-gift__item { animation: real-bob 3.2s ease-in-out 1.1s infinite alternate; }
+
+@keyframes real-fly {
+  from { opacity: 0; transform: translate(-80px, -40px) rotate(-30deg); }
+}
+
+@keyframes real-take {
+  50% { transform: rotate(4deg) scale(1.05); }
+}
+
+@keyframes real-chip-in {
+  from { opacity: 0; transform: translateX(-50%) rotate(-3deg) scale(0.6); }
+}
+
+@keyframes real-bob {
+  from { transform: translateY(0) rotate(-10deg); }
+  to { transform: translateY(-5px) rotate(-6deg); }
+}
+
+/* ── Покупка: ячейка маркета «от Лёши» (.mh-scard в market-hub.css) ── */
+.real-buy__art {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 336px;
+  margin-bottom: var(--space-16);
+}
+
+.real-buy__art:has(.real-style) { height: 286px; }
+.real-buy__art:has(.real-show--stack) { height: 352px; }
+.real-buy__art:has(.real-fan) { height: 300px; }
+
+.real-buy__title { max-width: 326px; }
+
+.real-cell {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-20);
+  background: var(--color-bg) url("../../../assets/market-hub/item/sticker-cell.png") center / 100% 100% no-repeat;
+}
+
+.real-cell__glow {
+  position: absolute;
+  inset: 14% 12% 20%;
+  display: grid;
+  place-items: center;
+  opacity: 0.85;
+}
+
+.real-cell__glow img { width: 78%; filter: blur(18px) saturate(1.6); }
+
+.real-cell__item {
+  position: absolute;
+  inset: 15% 4% 20%;
+  display: grid;
+  place-items: center;
+}
+
+.real-cell .real-cell__art { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+.real-cell__price {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--space-12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font: var(--real-cell-sum);
+  color: var(--color-text);
+  -webkit-text-stroke: 5px var(--color-bg);
+  paint-order: stroke fill;
+  font-variant-numeric: tabular-nums;
+}
+
+.real-cell__price img { width: 22px; height: 22px; }
+.real-cell__note { font: var(--type-label); -webkit-text-stroke: 0; }
+
+.real-show,
+.real-style,
+.real-fan { position: absolute; inset: 0; }
+
+.real-show__cell {
+  position: absolute;
+  left: 73px;                                       /* (358 − 212) / 2 */
+  top: 18px;
+  width: 212px;
+  height: 304px;                                    /* 366 / 525 */
+  transform: rotate(-3deg);
+}
+
+.real-show--right .real-show__cell { transform: rotate(3deg); }
+.real-show--flat .real-show__cell { top: 8px; transform: none; }
+.real-show--stack .real-show__cell .real-cell__price { bottom: 36px; }
+
+.real-show__face {
+  position: absolute;
+  left: 49px;
+  top: 4px;
+  z-index: 2;
+  width: 72px;
+  height: 72px;
+  transform: rotate(-6deg);
+}
+
+.real-show--right .real-show__face { left: 237px; transform: rotate(6deg); }
+
+/* двое с одним предметом – лица на левом верхнем и правом нижнем углах */
+.real-corner { position: absolute; z-index: 2; width: 64px; height: 64px; }
+.real-corner--0 { left: 49px; top: -6px; transform: rotate(-6deg); }
+.real-corner--1 { left: 245px; top: 262px; transform: rotate(5deg); }
+.real-style .real-corner--0 { left: 31px; top: 32px; }
+.real-style .real-corner--1 { left: 263px; top: 204px; }
+
+/* трое и больше – стопка из трёх лиц и «+N», наезжает на низ ячейки */
+.real-stack {
+  position: absolute;
+  left: 50%;
+  top: 292px;
+  z-index: 2;
+  display: flex;
+  transform: translateX(-50%);
+}
+
+.real-style .real-stack { top: 228px; }
+
+.real-stack__face,
+.real-stack__more { width: 56px; height: 56px; }
+.real-stack > * + * { margin-left: calc(-1 * var(--space-16)); }
+.real-stack__face:nth-child(1) { transform: rotate(-4deg); }
+.real-stack__face:nth-child(2) { transform: rotate(3deg); }
+.real-stack__face:nth-child(3) { transform: rotate(-3deg); }
+
+.real-stack__more {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-squircle);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-stat-label);
+  transform: rotate(4deg);
+}
+
+/* стиль карты – снимок в белой рамке (.mag-buy__frame) */
+.real-style .real-frame {
+  position: absolute;
+  left: 49px;
+  top: 50px;
+  transform: rotate(-3deg);
+}
+
+/* серия покупок – 2–3 ячейки веером и лицо */
+.real-fan__cell { position: absolute; top: 40px; width: 150px; height: 215px; }
+.real-fan--2 .real-fan__cell:nth-child(1) { left: 26px; transform: rotate(-8deg); }
+.real-fan--2 .real-fan__cell:nth-child(2) { left: 182px; transform: rotate(8deg); }
+.real-fan--3 .real-fan__cell:nth-child(1) { left: 4px; transform: rotate(-8deg); }
+.real-fan--3 .real-fan__cell:nth-child(2) { left: 104px; top: 16px; z-index: 1; }
+.real-fan--3 .real-fan__cell:nth-child(3) { left: 204px; transform: rotate(8deg); }
+
+.real-fan__face {
+  position: absolute;
+  left: 147px;
+  top: 228px;
+  z-index: 3;
+  width: 64px;
+  height: 64px;
+  transform: rotate(-4deg);
+}
+
+.real-buy > .mag-act { margin-top: var(--space-16); }
+
+/* половинки покупок */
+.real-half {
+  --press-scale: var(--press-scale-row);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  text-align: left;
+}
+
+.real-half__stage { position: relative; display: block; height: 244px; }
+.real-half__cell { position: absolute; left: 7px; top: 6px; width: 160px; height: 230px; }
+
+.real-half__face {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  transform: rotate(6deg);
+}
+
+/* движение покупки: ячейка приземляется, свечение проявляется, лицо выскакивает, цена считает */
+.feed--motion .is-in .real-show__cell,
+.feed--motion .is-in .real-fan__cell,
+.feed--motion .is-in .real-half__cell { animation: real-land 0.5s var(--ease-emphasized) both; }
+.feed--motion .is-in .real-cell__glow { animation: real-glow 0.6s ease 0.2s both; }
+.feed--motion .is-in .real-show__face,
+.feed--motion .is-in .real-fan__face,
+.feed--motion .is-in .real-half__face,
+.feed--motion .is-in .real-corner,
+.feed--motion .is-in .real-stack > * { animation: feed-pop-in 0.45s var(--ease-spring) calc(0.35s + var(--i, 0) * 0.1s) both; }
+.feed--motion .is-in .real-style .real-frame { animation: feed-snap 0.38s var(--ease-emphasized) both; }
+.feed--motion .is-live .real-cell__art { animation: feed-float 3.2s ease-in-out 0.6s infinite alternate; }
+.feed--motion .real-cell__art.is-knock,
+.feed--motion .real-frame.is-knock { animation: feed-knock var(--duration-screen) var(--ease-emphasized); }
+
+@keyframes real-land {
+  from { opacity: 0; transform: scale(1.15) rotate(-12deg); }
+}
+
+@keyframes real-glow {
+  from { opacity: 0; }
+}
+
+/* ── Гексы: чистый снимок, подпись курсивом в толстой обводке (эталон hex/), тёмная кнопка ── */
+.real-hex__map { filter: saturate(1.25) contrast(1.05); }
+
+.real-hex .real-hex__caption {
+  width: calc(168px + 2 * var(--real-hex-stroke));
+  padding: var(--real-hex-stroke);                  /* line-clamp режет по краю блока: поле под обводку и курсивный вынос */
+  font: var(--real-hex-caption);
+  letter-spacing: -0.5px;
+  color: var(--color-text-on-light);
+  text-shadow: none;
+  -webkit-text-stroke: var(--real-hex-stroke) var(--color-text);
+  paint-order: stroke fill;
+}
+
+.real-hex__num { font-style: italic; }
+
+/* «купить гексы» на светлой карте – чёрная с тенью, иначе сливается со снимком */
+.mag-act.real-act--dark {
+  background: var(--color-bg);
+  color: var(--color-text);
+  box-shadow: var(--shadow-chip);
+}
+
+.mag-act.real-act--dark:active { background: var(--color-surface-raised); }
+
+.real-hexes { margin: 0; }
+.real-hexes__head { padding: 0 var(--gutter); }
+.real-hexes__foot { padding: var(--space-12) var(--gutter) 0; }
+
+.feed--motion .is-in .real-hex__map { animation: mag-land 0.9s var(--ease-emphasized) both; }
+.feed--motion .is-in .real-act--dark { animation: feed-rise var(--duration-screen) var(--ease-emphasized) 0.5s both; }
+
+/* ── Заезд дня: живая сцена самого быстрого за день, 358 × 400 ───── */
+.real-race { align-items: stretch; }
+
+.real-ride {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 400px;
+  overflow: hidden;
+  border-radius: var(--mag-radius);
+  background: var(--color-bg);
+}
+
+.real-ride__scene { --press-scale: var(--press-scale-row); position: absolute; inset: 0; display: block; }
+
+/* сцена уходит в чёрный снизу на 140 – как .feed-ride-post .feed-ride */
+.real-ride .feed-ride {
+  -webkit-mask: linear-gradient(180deg, #000 calc(100% - 140px), rgba(0, 0, 0, 0.25) 100%);
+          mask: linear-gradient(180deg, #000 calc(100% - 140px), rgba(0, 0, 0, 0.25) 100%);
+}
+
+.real-ride__top {
+  position: absolute;
+  left: var(--space-28);
+  right: var(--space-24);
+  top: var(--space-24);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.real-ride__top .mag__caps { color: var(--color-text); opacity: 0.8; }
+
+.real-ride__over {
+  position: absolute;
+  left: var(--space-28);
+  right: var(--space-28);
+  bottom: var(--space-28);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  pointer-events: none;
+}
+
+.real-ride__speed { font: var(--real-ride-num); letter-spacing: -0.02em; }
+
+.real-ride__name {
+  max-width: 100%;
+  overflow: hidden;
+  font: var(--type-section-title);
+  letter-spacing: var(--tracking-section);
+  color: var(--color-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.real-ride__name .real-nick { display: inline; max-width: none; }
+
+.feed--motion .real-ride:has(.is-hit) .real-ride__speed { animation: feed-knock var(--duration-screen) var(--ease-emphasized); }
+
+/* ── Модульная сетка дня (раунд 16): 2 колонки, ряд 151.5 при колонке 358 ── */
+/* ряд считаем от ширины ленты: (колонка − гаттер) / 2 × 151.5 / 175 – чекин 9:16 ровно в два ряда */
+.feed--mag .feed__list { container-type: inline-size; }
+
+.real-grid {
+  --row: calc((100cqw - 2 * var(--gutter) - var(--real-grid-gap)) / 2 * 151.5 / 175);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: var(--row);
+  gap: var(--real-grid-gap);
+  align-items: stretch;
+}
+
+.real-grid--stack { grid-template-areas: "t a" "t b"; }
+.real-grid--stack.real-grid--flip { grid-template-areas: "a t" "b t"; }
+.real-grid--duo { grid-template-areas: "t u" "t u"; }
+.real-grid--duo.real-grid--flip { grid-template-areas: "u t" "u t"; }
+.real-grid--chess { grid-template-areas: "t a" "t u" "b u"; }
+.real-grid--chess.real-grid--flip { grid-template-areas: "a t" "u t" "u b"; }
+.real-grid--shelf { grid-template-areas: "t u" "t u" "w w"; }
+.real-grid--shelf.real-grid--flip { grid-template-areas: "w w" "t u" "t u"; }
+
+.real-tile {
+  --press-scale: var(--press-scale-wide);
+  position: relative;
+  isolation: isolate;
+  grid-area: var(--area);
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--real-tile-radius);
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.real-grid .real-shot--half { width: 100%; height: 100%; aspect-ratio: auto; }
+
+/* лица в углу плитки: двое внахлёст, трое и «+N» */
+.real-tile__faces { position: absolute; left: var(--space-10); top: var(--space-10); z-index: 2; display: flex; }
+.real-tile__face { width: 32px; height: 32px; border-width: 2px; }
+.real-tile__faces > * + * { margin-left: calc(-1 * var(--space-10)); }
+
+.real-tile__more {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-squircle);
+  background: var(--color-text);
+  color: var(--color-text-on-light);
+  font: var(--type-button-compact);
+}
+
+/* покупка T: ячейка «от Лёши» в своей пропорции, фраза под ней */
+.real-tile--buy.real-tile--t { overflow: visible; border-radius: 0; background: none; }
+.real-tile--t .real-half__stage { height: auto; }
+.real-tile__cell { width: 100%; aspect-ratio: 366 / 525; }
+.real-tile--t .real-tile__faces { left: var(--space-8); top: var(--space-8); }
+.real-tile--t .real-tile__face,
+.real-tile--t .real-tile__more { width: 44px; height: 44px; }
+.real-tile--t .feed-tile__text { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* покупка S: предмет 92 по центру со свечением, внизу имя и цена */
+.real-tile--s.real-tile--buy { background: var(--color-surface-card); }
+.real-tile__glow { inset: 0 0 35%; }
+.real-tile__glow img { width: 84px; }
+
+.real-tile__item {
+  position: absolute;
+  left: calc(50% - 38px);                           /* центр 50 % / 36 % без transform: его занимает покачивание; ниже – фраза */
+  top: calc(36% - 38px);
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+}
+
+/* фраза малой плитки: кто – белым 600, остальное – вторичным; до трёх строк слева внизу */
+.real-tile__say {
+  position: absolute;
+  left: var(--space-12);
+  right: var(--space-12);
+  bottom: var(--space-12);
+  z-index: 2;
+  display: -webkit-box;
+  overflow: hidden;
+  font: var(--type-note);
+  color: var(--color-text-secondary);
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.real-tile__say .real-nick,
+.real-tile__who { font-weight: 600; color: var(--color-text); }
+.real-tile__say .real-nick { max-width: 100px; }
+.real-tile--style .real-tile__say { color: var(--color-text); }                    /* на снимке карты вторичный серый не читается */
+
+/* цена – справа сверху, напротив лиц */
+.real-tile__price {
+  position: absolute;
+  right: var(--space-10);
+  top: var(--space-10);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: italic 700 16px/1 var(--font-ui);                            /* цена в малой плитке – как --real-cell-sum, мельче */
+  color: var(--color-text);
+  -webkit-text-stroke: 4px var(--color-bg);
+  paint-order: stroke fill;
+  font-variant-numeric: tabular-nums;
+}
+
+.real-tile__price img { width: 18px; height: 18px; }
+
+.real-tile__name {
+  min-width: 0;
+  overflow: hidden;
+  font: var(--type-friend-name);
+  color: var(--color-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.real-tile__name .real-nick { display: inline; max-width: none; }
+
+/* стиль карты S: снимок на всю плитку, затемнение снизу, пин покупателя */
+.real-tile__map { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.real-tile--style::after { content: ""; position: absolute; inset: 30% 0 0; z-index: 1; background: linear-gradient(180deg, transparent, var(--feed-photo-shade)); }
+.real-tile__pin { top: 62%; z-index: 1; }
+
+/* заезд в плитке: живая сцена на всю плитку, число и имя слева внизу */
+.real-tile--ride { background: var(--color-bg); }
+.real-tile__scene { position: absolute; inset: 0; display: block; }
+.real-tile--s .feed-ride { -webkit-mask: linear-gradient(180deg, #000 calc(100% - 64px), rgba(0, 0, 0, 0.25) 100%); mask: linear-gradient(180deg, #000 calc(100% - 64px), rgba(0, 0, 0, 0.25) 100%); }
+.real-tile--t .feed-ride { -webkit-mask: linear-gradient(180deg, #000 calc(100% - 120px), rgba(0, 0, 0, 0.25) 100%); mask: linear-gradient(180deg, #000 calc(100% - 120px), rgba(0, 0, 0, 0.25) 100%); }
+.real-tile--w .feed-ride { -webkit-mask: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0, #000 45%); mask: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0, #000 45%); }
+
+.real-tile__when { position: absolute; left: var(--space-14); top: var(--space-14); z-index: 2; pointer-events: none; }
+.real-tile--w .real-tile__when { left: auto; right: var(--space-20); top: var(--space-20); }
+.real-tile__when .mag__caps { color: var(--color-text); opacity: 0.8; }
+
+.real-tile__ride {
+  position: absolute;
+  left: var(--space-12);
+  right: var(--space-12);
+  bottom: var(--space-12);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.real-tile__speed {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  font: var(--type-section-title);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+  transform-origin: 0 100%;
+}
+
+.real-tile--t .real-tile__ride { left: var(--space-14); bottom: var(--space-14); }
+.real-tile--t .real-tile__speed { font: var(--type-pack-hero); letter-spacing: -0.02em; }
+.real-tile--w .real-tile__ride { left: var(--space-20); bottom: var(--space-20); gap: var(--space-4); }
+.real-tile--w .real-tile__speed { font: var(--real-ride-num); letter-spacing: -0.02em; }
+.real-tile--t .real-tile__ride .real-tile__name,
+.real-tile--w .real-tile__ride .real-tile__name { max-width: 100%; font: var(--type-banner-title); }
+.feed--motion .real-tile--ride:has(.is-hit) .real-tile__speed { animation: feed-knock var(--duration-screen) var(--ease-emphasized); }
+
+/* дружба T: отражённый gradients/92, лица 88, имена в две строки */
+.real-tile--love::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../../../assets/gradients/92.webp") center / cover no-repeat;
+  transform: scaleX(-1);
+}
+
+.real-tile__pal { position: absolute; width: 88px; height: 88px; }
+.real-tile__pal--a { left: var(--space-20); top: var(--space-20); transform: rotate(-6deg); }
+.real-tile__pal--b { left: 67px; top: 84px; z-index: 1; transform: rotate(5deg); }
+.real-tile__text { left: var(--space-14); right: var(--space-14); bottom: var(--space-14); }
+.real-tile__text .real-love__title { font: var(--type-banner-title); }
+
+/* появление сетки: плитки по порядку чтения; одно бесконечное движение – есть заезд, предметы не качаются */
+.feed--motion .real-grid.is-in > * { animation: feed-fade var(--duration-screen) var(--ease-emphasized) both; }
+.feed--motion .real-grid.is-in > :nth-child(2) { animation-delay: 0.06s; }
+.feed--motion .real-grid.is-in > :nth-child(3) { animation-delay: 0.12s; }
+.feed--motion .real-grid.is-in > :nth-child(4) { animation-delay: 0.18s; }
+.feed--motion .is-in .real-tile__cell { animation: real-land 0.5s var(--ease-emphasized) both; }
+.feed--motion .is-in .real-tile__face { animation: feed-pop-in 0.45s var(--ease-spring) calc(0.35s + var(--i, 0) * 0.1s) both; }
+.feed--motion .real-grid:has(.real-tile--ride).is-live .real-cell__art { animation: none; }
+
+/* ── Соло: чекин без пары 233 × 414 у края, лицо 96 в свободном поле ── */
+.real-solo { align-items: flex-start; }
+.real-solo--flip { align-items: flex-end; }
+.real-shot--solo { width: var(--real-solo-w); height: 414px; }
+
+.real-solo__face {
+  position: absolute;
+  left: calc(var(--real-solo-w) - var(--space-24));
+  top: 40px;
+  z-index: 2;
+  width: 96px;
+  height: 96px;
+  border-width: 4px;
+  transform: rotate(6deg);
+}
+
+.real-solo--flip .real-solo__face { left: auto; right: calc(var(--real-solo-w) - var(--space-24)); transform: rotate(-6deg); }
+.feed--motion .is-in .real-solo__face { animation: feed-pop-in 0.45s var(--ease-spring) 0.2s both; }
+
+/* новое – розовое время */
+.real-time--new { color: var(--color-pink); }
+
+/* колонка лога – та же, что «виды карточек» */
+.real-log .spec__list li { overflow-wrap: anywhere; }
+.real-missing { padding: var(--space-24); color: var(--color-text-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .real-img { transition: none; }
+}

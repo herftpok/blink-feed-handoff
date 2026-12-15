@@ -167,6 +167,15 @@ python3 -m http.server 8000
 - те же события, сгруппированные по дням за неделю
 - всё уже просмотрено – показываем плотной сеткой
 
+## Лента на реальных данных
+
+Как из любого ответа бэка (`/api/feed`) собираются дни, модульные сетки и блоки – **[`features/feed/real/RULES.md`](features/feed/real/RULES.md)**.
+Эталон правил – `features/feed/real/feed-rules.js` (чистая функция `FeedRules.build`), отрисовка – `real/real.js`
+и `real/real.css`, ревью и запросы к бэку – `real/README.md`.
+
+Примерка – `features/feed/real.html`. Данных в репозитории нет: это живые люди. Ответ бэка кладётся рядом
+как `features/feed/real/data.local.json` (`*.local.json` в `.gitignore`), как его забрать – в RULES.md, раздел 11.
+
 ## Исходники ассетов (`sources/`)
 
 - **живое фото заявки (поля), исходник с чёрным фоном:** `sources/полина (поля).gif.mp4`
