@@ -1,6 +1,6 @@
 /* Примерка ленты на реальных данных, раунд 15 (решение ui-designer): у блока одна сцена, вся информация
    на ней или вплотную к ней. Холст 390, колонка 358; координаты внутри сцен – из решения, в системе блока.
-   Анимации – только под .feed--motion: .is-in один раз по появлению, .is-live – пока блок в экране. */
+   Анимации – только под .feed--motion и только в разделе «Движение» в конце файла. */
 
 /* токены примерки – кандидаты в tokens.css, если формы пойдут в прототип */
 .feed--mag {
@@ -17,6 +17,7 @@
 /* картинки с CDN: тёмная подложка сразу, фото проявляется по загрузке; битое – подложка остаётся */
 .real-img { background: var(--color-surface-raised); opacity: 0; transition: opacity var(--duration-screen) var(--ease-emphasized); }
 .real-img.is-loaded { opacity: 1; }
+.real-img.is-instant { transition: none; }
 .real-img.is-broken { visibility: hidden; }
 
 /* внутри абсолютных сцен общий img { max-width: 100% } не нужен: размеры заданы явно */
@@ -169,10 +170,6 @@
 .real-shot--half { width: 100%; aspect-ratio: 9 / 16; }
 .real-shot--strip { flex-shrink: 0; width: 220px; height: 391px; scroll-snap-align: start; }   /* 220 × 16 / 9 */
 
-.feed--motion .is-in .real-shot--one .real-shot__img { animation: mag-land 0.7s var(--ease-emphasized) both; }
-.feed--motion .is-in .real-shot__face { animation: feed-pop-in 0.45s var(--ease-spring) 0.15s both; }
-.feed--motion .is-in .real-shot__text { animation: feed-rise var(--duration-screen) var(--ease-emphasized) 0.2s both; }
-.feed--motion .is-in .real-shot--strip { animation: feed-fade var(--duration-screen) var(--ease-emphasized) var(--delay, 0s) both; }
 
 /* лента мест с вылетом за правый край */
 .real-story { margin: 0; }
@@ -303,9 +300,6 @@
   text-overflow: ellipsis;
 }
 
-.feed--motion .is-in .real-love__b { animation: mag-meet-in 0.6s var(--ease-spring) both; }
-.feed--motion .is-in .real-love__face,
-.feed--motion .is-in .real-love__more { animation: feed-pop-in 0.45s var(--ease-spring) calc(0.2s + var(--i) * 0.12s) both; }
 
 /* ── Подарок: карточка 358 × 324 на gradients/95, предмет с лицом дарителя на фото получателя ── */
 .real-gift__card {
@@ -396,10 +390,6 @@
   transform: rotate(-8deg);
 }
 
-.feed--motion .is-in .real-gift__fly { animation: real-fly 0.6s var(--ease-spring) both; }
-.feed--motion .is-in .real-gift__receiver { animation: real-take var(--duration-screen) var(--ease-emphasized) 0.5s; }
-.feed--motion .is-in .real-gift__chip { animation: real-chip-in 0.45s var(--ease-spring) 0.6s both; }
-.feed--motion .is-live .real-gift__item { animation: real-bob 3.2s ease-in-out 1.1s infinite alternate; }
 
 @keyframes real-fly {
   from { opacity: 0; transform: translate(-80px, -40px) rotate(-30deg); }
@@ -411,11 +401,6 @@
 
 @keyframes real-chip-in {
   from { opacity: 0; transform: translateX(-50%) rotate(-3deg) scale(0.6); }
-}
-
-@keyframes real-bob {
-  from { transform: translateY(0) rotate(-10deg); }
-  to { transform: translateY(-5px) rotate(-6deg); }
 }
 
 /* ── Покупка: ячейка маркета «от Лёши» (.mh-scard в market-hub.css) ── */
@@ -598,27 +583,8 @@
 }
 
 /* движение покупки: ячейка приземляется, свечение проявляется, лицо выскакивает, цена считает */
-.feed--motion .is-in .real-show__cell,
-.feed--motion .is-in .real-fan__cell,
-.feed--motion .is-in .real-half__cell { animation: real-land 0.5s var(--ease-emphasized) both; }
-.feed--motion .is-in .real-cell__glow { animation: real-glow 0.6s ease 0.2s both; }
-.feed--motion .is-in .real-show__face,
-.feed--motion .is-in .real-fan__face,
-.feed--motion .is-in .real-half__face,
-.feed--motion .is-in .real-corner,
-.feed--motion .is-in .real-stack > * { animation: feed-pop-in 0.45s var(--ease-spring) calc(0.35s + var(--i, 0) * 0.1s) both; }
-.feed--motion .is-in .real-style .real-frame { animation: feed-snap 0.38s var(--ease-emphasized) both; }
-.feed--motion .is-live .real-cell__art { animation: feed-float 3.2s ease-in-out 0.6s infinite alternate; }
 .feed--motion .real-cell__art.is-knock,
 .feed--motion .real-frame.is-knock { animation: feed-knock var(--duration-screen) var(--ease-emphasized); }
-
-@keyframes real-land {
-  from { opacity: 0; transform: scale(1.15) rotate(-12deg); }
-}
-
-@keyframes real-glow {
-  from { opacity: 0; }
-}
 
 /* ── Гексы: чистый снимок, подпись курсивом в толстой обводке (эталон hex/), тёмная кнопка ── */
 .real-hex__map { filter: saturate(1.25) contrast(1.05); }
@@ -649,8 +615,6 @@
 .real-hexes__head { padding: 0 var(--gutter); }
 .real-hexes__foot { padding: var(--space-12) var(--gutter) 0; }
 
-.feed--motion .is-in .real-hex__map { animation: mag-land 0.9s var(--ease-emphasized) both; }
-.feed--motion .is-in .real-act--dark { animation: feed-rise var(--duration-screen) var(--ease-emphasized) 0.5s both; }
 
 /* ── Заезд дня: живая сцена самого быстрого за день, 358 × 400 ───── */
 .real-race { align-items: stretch; }
@@ -769,16 +733,11 @@
   font: var(--type-button-compact);
 }
 
-/* покупка T: ячейка «от Лёши» в своей пропорции, фраза под ней */
-.real-tile--buy.real-tile--t { overflow: visible; border-radius: 0; background: none; }
-.real-tile--t .real-half__stage { height: auto; }
-.real-tile__cell { width: 100%; aspect-ratio: 366 / 525; }
-.real-tile--t .real-tile__faces { left: var(--space-8); top: var(--space-8); }
-.real-tile--t .real-tile__face,
-.real-tile--t .real-tile__more { width: 44px; height: 44px; }
-.real-tile--t .feed-tile__text { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-
 /* покупка S: предмет 92 по центру со свечением, внизу имя и цена */
+/* высокая покупка – та же плитка, предмет крупнее */
+.real-tile--tall .real-tile__item { left: calc(50% - 66px); top: calc(42% - 66px); width: 132px; height: 132px; }
+.real-tile--tall .real-tile__glow.real-tile__glow { inset: calc(42% - 66px) auto auto calc(50% - 66px); width: 132px; height: 132px; }
+.real-tile--tall .real-tile__glow img { width: 132px; }
 .real-tile--s.real-tile--buy { background: var(--color-surface-card); }
 .real-tile__glow { inset: 0 0 35%; }
 .real-tile__glow img { width: 84px; }
@@ -850,7 +809,6 @@
 .real-tile--ride { background: var(--color-bg); }
 .real-tile__scene { position: absolute; inset: 0; display: block; }
 .real-tile--s .feed-ride { -webkit-mask: linear-gradient(180deg, #000 calc(100% - 64px), rgba(0, 0, 0, 0.25) 100%); mask: linear-gradient(180deg, #000 calc(100% - 64px), rgba(0, 0, 0, 0.25) 100%); }
-.real-tile--t .feed-ride { -webkit-mask: linear-gradient(180deg, #000 calc(100% - 120px), rgba(0, 0, 0, 0.25) 100%); mask: linear-gradient(180deg, #000 calc(100% - 120px), rgba(0, 0, 0, 0.25) 100%); }
 .real-tile--w .feed-ride { -webkit-mask: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0, #000 45%); mask: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0, #000 45%); }
 
 .real-tile__when { position: absolute; left: var(--space-14); top: var(--space-14); z-index: 2; pointer-events: none; }
@@ -879,16 +837,14 @@
   transform-origin: 0 100%;
 }
 
-.real-tile--t .real-tile__ride { left: var(--space-14); bottom: var(--space-14); }
-.real-tile--t .real-tile__speed { font: var(--type-pack-hero); letter-spacing: -0.02em; }
 .real-tile--w .real-tile__ride { left: var(--space-20); bottom: var(--space-20); gap: var(--space-4); }
 .real-tile--w .real-tile__speed { font: var(--real-ride-num); letter-spacing: -0.02em; }
-.real-tile--t .real-tile__ride .real-tile__name,
 .real-tile--w .real-tile__ride .real-tile__name { max-width: 100%; font: var(--type-banner-title); }
 .feed--motion .real-tile--ride:has(.is-hit) .real-tile__speed { animation: feed-knock var(--duration-screen) var(--ease-emphasized); }
 
-/* дружба T: отражённый gradients/92, лица 88, имена в две строки */
-.real-tile--love::before {
+/* дружба полкой: отражённый gradients/92 – яркое справа, под пустой частью */
+.real-tile--series.real-tile--w { background: var(--color-bg); }
+.real-tile--series.real-tile--w::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -897,20 +853,10 @@
   transform: scaleX(-1);
 }
 
-.real-tile__pal { position: absolute; width: 88px; height: 88px; }
-.real-tile__pal--a { left: var(--space-20); top: var(--space-20); transform: rotate(-6deg); }
-.real-tile__pal--b { left: 67px; top: 84px; z-index: 1; transform: rotate(5deg); }
 .real-tile__text { left: var(--space-14); right: var(--space-14); bottom: var(--space-14); }
 .real-tile__text .real-love__title { font: var(--type-banner-title); }
 
 /* появление сетки: плитки по порядку чтения; одно бесконечное движение – есть заезд, предметы не качаются */
-.feed--motion .real-grid.is-in > * { animation: feed-fade var(--duration-screen) var(--ease-emphasized) both; }
-.feed--motion .real-grid.is-in > :nth-child(2) { animation-delay: 0.06s; }
-.feed--motion .real-grid.is-in > :nth-child(3) { animation-delay: 0.12s; }
-.feed--motion .real-grid.is-in > :nth-child(4) { animation-delay: 0.18s; }
-.feed--motion .is-in .real-tile__cell { animation: real-land 0.5s var(--ease-emphasized) both; }
-.feed--motion .is-in .real-tile__face { animation: feed-pop-in 0.45s var(--ease-spring) calc(0.35s + var(--i, 0) * 0.1s) both; }
-.feed--motion .real-grid:has(.real-tile--ride).is-live .real-cell__art { animation: none; }
 
 /* ── Соло: чекин без пары 233 × 414 у края, лицо 96 в свободном поле ── */
 .real-solo { align-items: flex-start; }
@@ -929,7 +875,6 @@
 }
 
 .real-solo--flip .real-solo__face { left: auto; right: calc(var(--real-solo-w) - var(--space-24)); transform: rotate(-6deg); }
-.feed--motion .is-in .real-solo__face { animation: feed-pop-in 0.45s var(--ease-spring) 0.2s both; }
 
 /* новое – розовое время */
 .real-time--new { color: var(--color-pink); }
@@ -959,8 +904,6 @@
 
 .real-pin { position: absolute; left: var(--x); top: var(--y); z-index: 2; width: 0; height: 0; }
 .real-pin .pin { left: 0; top: 0; }
-.feed--motion .is-in .real-pin .pin { animation: mag-pin var(--duration-screen) var(--ease-spring) calc(0.15s + var(--i) * 0.2s) both; }
-.feed--motion .is-in .real-map__img { animation: mag-land 0.9s var(--ease-emphasized) both; }
 
 /* одна «домой» или «в гостях» без сетки – полка 358 × 152 (модуль W) */
 .real-map { align-items: stretch; }
@@ -1011,7 +954,6 @@
 }
 
 .real-meet__map { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 30% 92%; }
-.feed--motion .is-in .real-meet__map { animation: mag-land 0.9s var(--ease-emphasized) both; }
 .real-meet__spot { position: absolute; left: 66%; top: 46%; z-index: 2; width: 0; height: 0; }   /* центр группы (238, 110) */
 .real-meet .real-map__text { left: var(--space-24); right: var(--space-24); bottom: var(--space-20); }
 .real-meet__card::after { inset: 12% 0 0; }                                               /* под двухстрочным заголовком – плотнее */
@@ -1036,8 +978,6 @@
 .real-answer__text .mag__caps--new { color: var(--color-pink); }
 .real-answer__say { position: static; }
 .real-answer__card { --press-scale: var(--press-scale-row); display: block; width: 280px; margin: var(--space-16) auto var(--space-20); }
-.feed--motion .is-in .real-note.mag-note--a { animation: mag-note var(--duration-sheet) var(--ease-emphasized) 0.2s both; }
-.feed--motion .is-in .real-notes .mag-notes__sticker { animation: feed-pop-in 0.45s var(--ease-spring) 0.35s both; }
 
 /* blink vip – как покупка: фото 148, звезда со свечением на углу, логотип внахлёст на нижний край */
 .real-vip .real-buy__art { height: 236px; }
@@ -1046,9 +986,6 @@
 .real-vip__photo { position: absolute; left: 46px; top: 24px; width: 148px; height: 148px; border-width: 4px; transform: rotate(-4deg); }
 .real-vip__star { position: absolute; left: 164px; top: 4px; z-index: 2; width: 64px; height: 64px; transform: rotate(8deg); }
 .real-vip__logo { position: absolute; left: 50px; top: 148px; z-index: 3; width: 140px; height: auto; transform: rotate(-6deg); }
-.feed--motion .is-in .real-vip__photo { animation: feed-pop-in 0.45s var(--ease-spring) both; }
-.feed--motion .is-in .real-vip__star { animation: feed-pop-in 0.45s var(--ease-spring) 0.2s both; }
-.feed--motion .is-in .real-vip__logo { animation: feed-pop-in 0.45s var(--ease-spring) 0.3s both; }
 .real-tile--vip { background: var(--color-surface-card); }
 
 /* день рождения: 358 × 208 на gradients/08 – пятно слева за фото, справа тёмное под текст; без 3D-коробки */
@@ -1095,9 +1032,6 @@
 }
 .real-bday__name .real-nick { display: inline; max-width: none; }
 .real-bday__act { margin-top: var(--space-14); }
-.feed--motion .is-in .real-bday__photo { animation: feed-pop-in 0.45s var(--ease-spring) 0.1s both; }
-.feed--motion .is-in .real-bday__text > * { animation: feed-rise var(--duration-screen) var(--ease-emphasized) 0.2s both; }
-.feed--motion .is-in .real-bday__act { animation-delay: 0.3s; }
 
 /* поездка: карточка стенда .mag-trip, заголовок в две строки и белая пилюля */
 .real-trip__title { max-width: 200px; margin-top: var(--space-8); font: var(--type-section-title); letter-spacing: var(--tracking-section); color: var(--color-text); }
@@ -1139,7 +1073,6 @@
 /* гости профиля: та же карточка, что у дружбы, но без градиента – тёмная, глаза-стикер за лицами */
 .real-guests__card::before { background-image: url("../../../assets/gradients/16.webp"); transform: rotate(180deg); }   /* яркое – вверх вправо под лица, под текстом тёмное */   /* свой градиент, не дружбы (92) */
 .real-guests__eyes { position: absolute; left: var(--space-20); top: var(--space-20); width: 112px; height: 112px; transform: rotate(-8deg); }
-.feed--motion .is-in .real-guests__eyes { animation: feed-pop-in 0.45s var(--ease-spring) both; }
 /* ночная карта уже тёмная: затемнение только под текстом */
 .real-meet__card:has(.real-meet__map--night)::after { inset: 45% 0 0; }
 
@@ -1163,16 +1096,20 @@
   align-items: center;
   width: 114px;
   height: 168px;
-  padding: var(--space-10) var(--space-6) var(--space-6);
+  padding: var(--space-14) var(--space-6) var(--space-6);
   overflow: hidden;
+  border: 1px solid var(--color-surface-raised);
   border-radius: var(--radius-20);
   background: var(--color-surface-card);
 }
 .real-sg__pattern { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; pointer-events: none; }
 .real-sg__name { position: relative; width: 100%; min-height: 16px; overflow: hidden; font: var(--type-card-name); color: var(--color-text); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
-.real-sg__photo { flex: none; width: 72px; height: 72px; margin: var(--space-6) 0 var(--space-8); border-width: 2.5px; transform: rotate(-4deg); }
+.real-sg__photo { flex: none; width: 72px; height: 72px; margin: var(--space-6) 0 0; border-width: 2.5px; transform: rotate(-4deg); }
 .real-sg__photo--r { transform: rotate(4deg); }
-.real-sg__add { position: relative; width: 100%; height: 32px; margin-top: auto; padding: 0; border-radius: var(--radius-14); font: var(--type-button-compact); letter-spacing: 0; }   /* 20 − 6 */
+.real-sg__add { position: relative; width: 100%; height: 32px; margin-top: auto; padding: 0; border-radius: var(--radius-12); font: var(--type-button-compact); letter-spacing: 0; text-transform: uppercase; }   /* как .suggestion__action на экране друзей */
+.real-sg__add .icon { --icon-size: 17px; }
+/* нет ни имени, ни ника: строки нет, фото крупнее и по центру над кнопкой */
+.real-sg__card--noname .real-sg__photo { width: 88px; height: 88px; margin: var(--space-4) 0 0; border-width: 3px; }
 .real-sg__mutual { display: inline-flex; align-items: center; gap: var(--space-6); white-space: nowrap; font: var(--type-compact); color: var(--color-text-muted); }
 .real-sg__faces { display: inline-flex; padding-left: 4.5px; }
 .real-sg__mface { width: 18px; height: 18px; margin-left: -4.5px; border-width: 1px; border-color: var(--color-bg); border-radius: var(--radius-squircle); }
@@ -1187,7 +1124,6 @@
 .real-trip__chip { margin-top: -10px; position: relative; max-width: 150px; padding: var(--space-4) var(--space-10); border-radius: var(--radius-14); background: var(--color-text); color: var(--color-text-on-light); font: var(--type-button-compact); transform: rotate(-3deg); }
 .real-trip__chip .real-nick { display: block; max-width: 130px; color: inherit; }
 .real-trip__title .real-line { white-space: nowrap; }
-.feed--motion .is-in .real-trip__who { animation: feed-pop-in 0.45s var(--ease-spring) 0.2s both; }
 
 /* обводка у маленьких лиц и пинов тоньше: 3 pt на 28–36 съедает фото */
 .feed .pin--36 { --pin-avatar-bottom: 2.4px; }
@@ -1202,9 +1138,6 @@
 .real-cell--map .real-cell__item { position: relative; inset: auto; display: block; width: 100%; }
 .real-cell--map .real-cell__art { display: block; width: 100%; aspect-ratio: 1; max-height: none; object-fit: cover; border: 3px solid var(--color-text); border-radius: var(--radius-24); }
 .real-cell--map .real-cell__price { position: relative; inset: auto; }
-/* в плитке снимок стиля – квадрат с полями, лица на его углу, цена под ним; высота как у пакета соседней плитки */
-.real-tile__cell.real-cell--map { justify-content: center; padding: 0 var(--space-12); }
-.real-tile__cell.real-cell--map .real-cell__art { transform: rotate(-3deg); }
 /* поездка с моделью города: фото не закрывает достопримечательность – стоит у её подножия слева, меньше */
 .real-trip__who:not(.real-trip__who--far) { left: 47%; bottom: 30px; }
 .real-trip__who:not(.real-trip__who--far) .real-trip__face { width: 80px; height: 80px; border-width: 3px; }
@@ -1230,7 +1163,7 @@
 .real-tile__glow img { width: 76px; }
 
 /* число, которое досчитывает: место под конечное число цифр, единица после него стоит на месте */
-.real-num { display: inline-block; min-width: calc(var(--digits) * 1ch); text-align: right; font-variant-numeric: tabular-nums; }
+.real-num { display: inline-block; min-width: calc(var(--digits) * 1ch); font-variant-numeric: tabular-nums; }
 
 /* день рождения: подпись и имя ближе */
 .real-bday__text .mag__caps { line-height: 1; }
@@ -1404,9 +1337,6 @@
 .real-news__media.is-broken { display: none; }
 .real-news__act { margin-top: var(--space-12); }
 .real-news__act.mag-act { --press-scale: var(--press-scale-button); }
-.feed--motion .is-in .real-news__post { animation: feed-rise var(--duration-screen) var(--ease-emphasized) both; }
-.feed--motion .is-in .real-news__face { animation: feed-pop-in 0.45s var(--ease-spring) 0.06s both; }
-.feed--motion .is-in .real-news__act { animation: feed-rise var(--duration-screen) var(--ease-emphasized) 0.1s both; }
 
 /* новинки маркета: один товар – витрина без цены; несколько – стопка 2–5 веером (ячейки внахлёст, середина выше всех) */
 .real-mnew__stack { height: 220px; }
@@ -1431,7 +1361,6 @@
 .real-mnew__cell { width: 100%; height: 100%; }
 .real-mnew__cell .real-cell__item { inset: 4%; }
 .real-mnew__cell.real-cell--map .real-cell__art { border-width: 2px; border-radius: var(--radius-20); }
-.feed--motion .is-in .real-mnew__card { animation: feed-pop-in 0.45s var(--ease-spring) calc(0.1s + var(--i) * 0.06s) both; }
 @media (prefers-reduced-motion: reduce) {
   .real-news__post, .real-news__face, .real-news__act, .real-mnew__card { animation: none !important; }
 }
@@ -1470,9 +1399,9 @@
 
 /* серия: герой и ряд новых друзей внахлёст, «+N» – белый сквиркл */
 .real-tile__row { position: absolute; left: var(--space-12); top: var(--space-12); z-index: 2; display: flex; align-items: flex-start; }
-.real-tile__row--w { left: auto; right: var(--space-16); top: var(--space-14); }
 .real-tile__lead { position: relative; z-index: 1; width: 56px; height: 56px; transform: rotate(-5deg); }
-.real-tile__row--w .real-tile__lead { width: 72px; height: 72px; }
+.real-tile--w .real-tile__row { left: var(--space-16); top: var(--space-14); }
+.real-tile--w .real-tile__lead { width: 72px; height: 72px; }
 .real-tile__minis,
 .real-tile__mids { display: flex; align-items: center; margin-left: calc(-1 * var(--space-10)); border: 0; background: none; }
 .real-tile__minis { margin-top: var(--space-20); }
@@ -1483,8 +1412,6 @@
 .real-tile__mids > * + * { margin-left: calc(-1 * var(--space-10)); }
 .real-tile__mini.real-tile__more { width: 36px; height: 36px; font: var(--type-button-compact); }
 .real-tile__mid.real-tile__more { width: 52px; height: 52px; font: var(--type-banner-title); border: 0; }
-.real-tile__minis--t { position: absolute; left: var(--space-20); top: 124px; margin: 0; }        /* под лицом 88 героя */
-.real-tile--series.real-tile--w .real-tile__text { right: 50%; }
 
 /* встреча плиткой: та же ночная карта, пины 36 и 20; в S – два пина и «+N» */
 .real-tile--meet .real-shot__text { z-index: 3; }
@@ -1504,8 +1431,6 @@
 .real-tile__km small { font: inherit; font-size: 0.75em; }
 .real-tile__km { -webkit-text-stroke: 0; }
 
-.feed--motion .is-in :is(.real-tile__duo, .real-tile__lead, .real-tile__traveler) { animation: feed-pop-in 0.45s var(--ease-spring) 0.3s both; }
-.feed--motion .is-in .real-tile__duo--b { animation-delay: 0.4s; }
 @media (prefers-reduced-motion: reduce) {
   .real-tile__duo, .real-tile__lead, .real-tile__traveler { animation: none !important; }
 }
@@ -1518,12 +1443,62 @@
 .real-grid .real-tile--ride .mag__caps.mag__caps--new,
 .mag-block.real-race .mag__caps.mag__caps--new,
 .mag-block.real-meet .mag__caps.mag__caps--new { color: var(--color-text); }
-/* серия полкой: лица стоят над текстом, поэтому заголовку – вся ширина */
-.real-tile--series.real-tile--w .real-tile__text { right: var(--space-16); }
 /* серия в малой плитке: имя и число – каждое своей строкой, число не рвётся */
 .real-tile__say--two .real-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.real-tile__say--two .real-line:last-child { white-space: normal; }       /* «добавила» / «3 новых друга», если не влезло */
 /* «лёва у него в гостях»: длинный ник сокращается, хвост фразы виден всегда */
 .real-line--keep { display: flex; }
 .real-line--keep > * { flex-shrink: 0; white-space: nowrap; }
 .real-line--keep > .real-line__nick { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── Раунд 36: одна мысль – одна плитка ─────────────────────────────── */
+/* ряд из двух малых и одиночная полка */
+.real-grid--pair { grid-template-areas: "a b"; }
+.real-grid--pair.real-grid--flip { grid-template-areas: "b a"; }
+.real-grid--bar { grid-template-areas: "w w"; }
+
+/* «наташка и рома»: длинное имя сокращается, короткое и «и» целые; смысл – отдельной строкой, без многоточия */
+.real-names { display: flex; }
+.real-names__n { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.real-names__n--keep { flex-shrink: 0; }
+.real-names__n .real-nick,
+.real-tile__say .real-names__n .real-nick { display: inline; max-width: none; }
+.real-names__and { flex: none; }
+.real-tile__say--two { display: block; }
+.real-tile__say--two .real-line { white-space: nowrap; }
+.real-tile__say--two .real-names { display: flex; }
+.real-tile__say--two .real-line .real-nick { display: inline; max-width: none; }
+
+/* полка дружбы: лица рядом слева, под ними две строки */
+.real-tile__cap { position: absolute; left: var(--space-16); right: var(--space-16); bottom: var(--space-14); z-index: 2; font: var(--type-banner-title); color: var(--color-text); }
+.real-tile__cap .real-nick { display: inline; max-width: none; }
+.real-tile__head { flex: none; width: 56px; height: 56px; }
+.real-tile__head + .real-tile__head { margin-left: calc(-1 * var(--space-10)); }
+.real-tile--few .real-tile__head { width: 72px; height: 72px; }                       /* двое-трое – крупнее: полка не пустует */
+.real-tile__more.real-tile__head { font: var(--type-banner-title); }
+
+/* разгон S: скорость – на пине, внизу только подпись и имя */
+.real-tile--s .real-tile__ride .mag__caps { margin: 0; color: var(--color-text); opacity: 0.7; }
+.real-tile--s .real-tile__ride .real-tile__name { max-width: 100%; }
+
+/* vip S: вторая строка – вторичная, как у покупок; у остальных плиток с фоном – белая */
+.real-tile--meet .real-tile__say--two { color: var(--color-text); }
+
+/* ── Движение (раунд 36) ─────────────────────────────────────────────────
+   Карточка не появляется: подложка, фон, карта, фото и текст стоят на месте с первого кадра.
+   Двигаются только люди (лица и пины) и подаренная наклейка – то, о ком и о чём событие.
+   До появления эти детали уже скрыты (:not(.is-in)), поэтому ничего не гаснет на глазах. */
+.feed--motion [data-io]:not(.is-in) :is(.real-pop, .real-pin .pin, .mag-meet__pin .pin, .real-gift__fly, .real-gift__chip) { opacity: 0; }
+
+/* общие появления журнала из feed.css (заголовок, подпись гекса, записка, башня) здесь выключены: текст и фон не двигаются */
+.feed--motion .is-in :is(.mag__mid, .hex-card__caption, .mag-note--a, .mag-trip__land) { animation: none; }
+
+.feed--motion .is-in .real-pop { animation: real-pop 0.36s var(--ease-spring) calc(var(--i, 0) * 0.06s) backwards; }
+.feed--motion .is-in :is(.real-pin, .mag-meet__pin) .pin { animation: mag-pin var(--duration-screen) var(--ease-spring) calc(var(--i, 0) * 0.06s) backwards; }
+.feed--motion .is-in .real-gift__fly { animation: real-fly 0.6s var(--ease-spring) backwards; }
+.feed--motion .is-in .real-gift__receiver { animation: real-take var(--duration-screen) var(--ease-emphasized) 0.5s; }
+.feed--motion .is-in .real-gift__chip { animation: real-chip-in 0.45s var(--ease-spring) 0.6s backwards; }
+
+/* scale – отдельным свойством: наклон лица держит transform, его не трогаем */
+@keyframes real-pop {
+  from { opacity: 0; scale: 0.7; }
+}

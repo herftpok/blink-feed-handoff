@@ -47,8 +47,9 @@
   const RIDE = { minKmh: 120, perDay: 1, chaseKmh: 120 };
   const HOME_RE = /^(дом|дома|home|домой)$/i;
   const TRIP = { minKm: 100 };          // ближе 100 км от дома – не поездка, а другой район (16 км по москве)
-  const MEET = { sameKm: 1, perDay: 3, homeH: 12 }; // двое вместе дольше 12 ч – живут вместе, а не встретились; встречи дальше 1 км друг от друга – разные встречи; в дне до трёх
-  const FRIENDS = { perDay: 6 };          // дружб в секции не больше шести: восемь «добавил 2 новых друга» подряд – одна и та же карточка
+  const MEET = { sameKm: 1, perDay: 2, homeH: 12 }; // двое вместе дольше 12 ч – живут вместе, а не встретились; встречи дальше 1 км друг от друга – разные встречи; в дне до двух
+  // дружб в секции – две карточки (раунд 36): личная – у кого больше всего новых друзей, остальные – одна сводка с лицами
+  const FRIENDS = { cards: 2 };
   // расстояние между точками, км (равнопромежуточная проекция – на таких расстояниях хватает)
   const km = (a, b) => { const r = Math.PI / 180, x = (b.lon - a.lon) * r * Math.cos(((a.lat + b.lat) / 2) * r), y = (b.lat - a.lat) * r; return Math.hypot(x, y) * 6371; };
 
@@ -223,7 +224,7 @@
     one("vip", (e) => ({ kind: "vip", who: e.actors[0] }));
     // встреча: одна группа – одно место (точки ближе 1 км) в один день; разные города – разные встречи.
     // Нет координат – склеиваем по дню, как раньше. Та же пара в то же время «в гостях» – остаётся «в гостях».
-    // В дне до трёх встреч: идущие сейчас, потом где больше людей
+    // В дне до двух встреч: идущие сейчас, потом где больше людей
     const visits = ev.filter((x) => x.type === "visit");
     const roomies = (x) => {
       const h = ((x.d.ended_ts || now) - (x.d.started_ts || x.ts)) / 3600;
@@ -287,16 +288,26 @@
     // ── 4. Право быть героем ───────────────────────────────────────────
     let shown = blocks.filter((b) => {
       const lead = ["together", "rides", "meet", "chat", "guests", "mnew"].includes(b.kind) ? null : b.kind === "friends" ? b.hub : b.kind === "visits" ? b.host : b.who;
-      if (lead === null || named(lead)) return true;
+      if (lead === null || named(lead) || b.kind === "friends") return true;   // дружба без имени героя – лицом в сводке
       note(`${KIND[b.kind]} ${lead}`, "у героя нет имени и ника – бэку нужен username");
       return false;
     });
 
-    // дружб в секции – до шести: где больше новых друзей, при равенстве свежее. Остальные – в лог
+    // дружбы секции: личная карточка (больше всего новых друзей, при равенстве свежее) и сводка «6 друзей добавили новых друзей».
+    // Без имени – только лицом в сводке; одна такая дружба – не показываем
     for (const list of group(shown.filter((b) => b.kind === "friends"), (b) => (b.isNew ? "new" : b.day)).values()) {
-      const extra = [...list].sort((a, b) => (b.total ?? b.others.length) - (a.total ?? a.others.length) || b.ts - a.ts).slice(FRIENDS.perDay);
-      if (extra.length) note("дружбы секции", `${list.length} → ${FRIENDS.perDay}, остальные в лог`);
-      shown = shown.filter((b) => !extra.includes(b));
+      const size = (b) => b.total ?? b.others.length;
+      const lead = list.filter((b) => named(b.hub)).sort((a, b) => size(b) - size(a) || b.ts - a.ts)[0];
+      const more = list.filter((b) => b !== lead);
+      const who = uniq(more.map((b) => b.hub)).filter((id) => id !== lead?.hub);
+      if (!more.length) continue;
+      if (who.length === 1 && lead && named(who[0])) { more[0].second = true; shown = shown.filter((b) => !more.slice(1).includes(b)); continue; }
+      shown = shown.filter((b) => !more.includes(b));
+      if (who.length < 2) { note("дружба", "у героя нет имени и ника – бэку нужен username"); continue; }
+      const seen = (id) => (P[id]?.photo ? 2 : 0) + (named(id) ? 1 : 0);
+      const ts = Math.max(...more.map((b) => b.ts));
+      shown.push({ kind: "pals", who: who.sort((a, b) => seen(b) - seen(a)), prio: 12, ts, day: more[0].day, isNew: more[0].isNew });
+      note("дружбы секции", `${list.length} → личная карточка и сводка на ${who.length}`);
     }
 
     // ── 5. Новое сверху, дальше дни ────────────────────────────────────
@@ -322,7 +333,7 @@
   //   stack – T + две S;  duo – T + T;  chess – T над S слева, S над T справа;  shelf – T, T и полка W снизу.
   // Слот: { b: блок, shot?: индекс фото серии }. Одиночный чекин без пары – соло 233 × 414, не на весь экран.
   // форма для порядка – по семье: две карточки на градиенте, две карты или две витрины подряд не встают
-  const FORM = { gift: "card", friends: "card", bday: "card", trip: "card", guests: "card", meet: "map", home: "map", visit: "map", visits: "map",
+  const FORM = { gift: "card", friends: "card", pals: "card", bday: "card", trip: "card", guests: "card", meet: "map", home: "map", visit: "map", visits: "map",
     buy: "buy", together: "buy", vip: "buy", story: "story", checkin: "checkin", hex: "hex", rides: "rides", grid: "grid", answer: "answer", chat: "chat",
     news: "chat", mnew: "buy" };
   let gridN = 0;                                                    // зеркалим сетки через одну по всей ленте
@@ -332,17 +343,23 @@
   // Формы: t – высокий 1 × 2, s – малый 1 × 1, w – полка 2 × 1
   const SHAPES = (b) => {
     switch (b.kind) {
-      case "rides": return "tsw";
+      case "rides": return "sw";
       case "home": case "visit": case "together": case "vip": return "ts";
       case "buy": return b.items.length === 1 ? "ts" : "";
-      case "friends": return b.others.length === 1 ? "st" : b.others.length >= 3 ? "wts" : "ts";
-      case "meet": return b.live ? "" : b.who.length >= 4 ? "wts" : "ts";    // идёт сейчас – всегда крупно
+      case "friends": return b.others.length === 1 || b.second ? "s" : "ws";   // высокой дружбы нет: два лица не держат 310 pt
+      case "pals": return "w";
+      case "meet": return b.live ? "" : b.who.length >= 3 ? "w" : "s";        // идёт сейчас – всегда крупно; высокая – пустая карта
       case "trip": return b.land ? "" : "ts";                                 // с моделью города – всегда крупно
     }
     return "";
   };
   const isPal = (b) => b.kind === "friends" && b.others.length === 1;
-  const ROWS = { stack: 2, duo: 2, quad: 2, roof: 2, chess: 3, shelf: 3 };
+  const has = (b, s) => SHAPES(b).includes(s);
+  // семьи, которые не стоят рядом ни в одной сетке, ни в соседних блоках: фиолетовые дружбы и ночные карты встреч
+  const famOf = (b) => (b.kind === "friends" || b.kind === "pals" ? "pal" : b.kind === "meet" ? "meet" : null);
+  const fams = (b) => (b.kind === "grid" ? [...(b.tall || []), ...(b.small || []), ...(b.wide ? [b.wide] : [])].map((x) => famOf(x.b)) : [famOf(b)]).filter(Boolean);
+  const clash = (a, b) => !!a && !!b && fams(a).some((f) => fams(b).includes(f));
+  const ROWS = { stack: 2, duo: 2, quad: 2, roof: 2, chess: 3, shelf: 3, pair: 1, bar: 1 };
   const byW = (a, b) => b.prio - a.prio || b.ts - a.ts;
 
   function order(list, grids = true) {
@@ -358,7 +375,7 @@
       // встреча, которая идёт сейчас, – сама герой: её ещё можно застать
       const lv = rest.find((b) => b.kind === "meet" && b.live);
       if (lv) hero = take(lv);
-      else if (rest[0] && SHAPES(rest[0]) && !isPal(rest[0])) hero = take(rest[0]);
+      else if (rest[0] && SHAPES(rest[0]) && !isPal(rest[0]) && rest[0].kind !== "pals") hero = take(rest[0]);
       const singles = () => rest.filter((b) => b.kind === "checkin");
       const story2 = () => rest.find((b) => b.kind === "story" && b.shots.length === 2);
       // модули для сеток с фото: заезд, домой, в гостях, vip, одиночные покупки и «вместе» от лёгкой к тяжёлой,
@@ -367,7 +384,8 @@
       const mods = () => [...OLD.flatMap((k) => rest.filter((b) => b.kind === k)),
         ...rest.filter((b) => (b.kind === "buy" && b.items.length === 1) || b.kind === "together").sort((a, b) => a.prio - b.prio),
         ...rest.filter((b) => !OLD.includes(b.kind) && b.kind !== "buy" && b.kind !== "together" && SHAPES(b) && !isPal(b)),
-        ...rest.filter(isPal)];
+        ...rest.filter(isPal)].filter((b) => has(b, "s"));
+      const two = (m) => { const b = m.slice(1).find((x) => !clash(m[0], x)); return b ? [m[0], b] : []; };
       const answer = () => rest.find((b) => b.kind === "answer");
       for (;;) {
         const st = story2(), one = singles();
@@ -375,62 +393,61 @@
         if (st) photos = [{ b: take(st), shot: 0 }, { b: st, shot: 1 }];
         else if (one.length >= 2) photos = [{ b: take(one[0]) }, { b: take(one[1]) }];
         if (photos) {
-          const m = mods();
-          if (m.length >= 2) grid("chess", { tall: photos, small: [{ b: take(m[0]) }, { b: take(m[1]) }] });
-          else if (m.length === 1 && m[0].kind === "rides") grid("shelf", { tall: photos, wide: { b: take(m[0]) } });
+          const m = two(mods()), w = rest.find((b) => has(b, "w"));
+          if (m.length) grid("chess", { tall: photos, small: m.map((b) => ({ b: take(b) })) });
+          else if (w) grid("shelf", { tall: photos, wide: { b: take(w) } });
           else grid("duo", { tall: photos });
           continue;
         }
         if (one.length === 1) {
-          const ph = { b: take(one[0]) }, m = mods(), ans = answer();
+          const ph = { b: take(one[0]) }, m = two(mods()), t = mods().find((b) => has(b, "t")), ans = answer();
           if (ans) grid("duo", { tall: [ph, { b: take(ans) }] });
-          else if (m.length >= 2) grid("stack", { tall: [ph], small: [{ b: take(m[0]) }, { b: take(m[1]) }] });
-          else if (m.length === 1) grid("duo", { tall: [ph, { b: take(m[0]) }] });
+          else if (m.length) grid("stack", { tall: [ph], small: m.map((b) => ({ b: take(b) })) });
+          else if (t) grid("duo", { tall: [ph, { b: take(t) }] });
           else rest.push(ph.b);                                     // пары нет – соло (рисует рендер)
           break;
         }
         break;
       }
-      // без фото: модули делятся на тройки (столбик T + S + S или крыша W + S + S); остаток 1 – одна четвёрка из
-      // малых, остаток 2 – один дуэт. Один модуль – полный блок
+      // без фото (раунд 36): полки W – личная дружба, сводка дружб, встреча от трёх; остальные – малые S. Нечётная малая
+      // становится высокой (столбик) или полкой, а не дырой в сетке
       let M = rest.filter((b) => b.kind !== "grid" && SHAPES(b)).sort(byW);
-      const lightest = (n) => [...M.filter(isPal).reverse(), ...M.filter((b) => !isPal(b)).reverse()].slice(0, n);
-      const drop = (xs) => { M = M.filter((b) => !xs.includes(b)); xs.forEach(take); return xs; };
-      if (M.length === 2) {
-        const d = drop([...M]);
-        grid("duo", { tall: d.map((b) => ({ b })) });
-      } else if (M.length >= 3) {
-        if (M.length % 3 === 1) grid("quad", { small: drop(lightest(4)).map((b) => ({ b })) });
-        if (M.length % 3 === 2) {
-          const d = drop(lightest(2).reverse());
-          grid("duo", { tall: d.map((b) => ({ b })) });
-        }
-        const k = M.length / 3;
-        const wide = (b) => SHAPES(b).includes("w") && b.kind !== "rides";      // встреча от 4 и серия от 3 – старшие первыми: им нужна полка
-        const seniors = [...M.filter((b) => !isPal(b) && wide(b)), ...M.filter((b) => !isPal(b) && !wide(b)), ...M.filter(isPal)].slice(0, k);
-        let others = M.filter((b) => !seniors.includes(b));
-        // малые слоты – из разных семей: сначала по одному «не паре» на тройку, остальное – пары
-        const solo = others.filter((b) => !isPal(b)), pals = others.filter(isPal);
-        drop(M);
-        seniors.forEach((t, i) => {
-          const sm = [];
-          const o = solo.findIndex((b) => b.kind !== t.kind);
-          if (o >= 0) sm.push(solo.splice(o, 1)[0]);
-          while (sm.length < 2) sm.push(pals.length ? pals.shift() : solo.shift());
-          if (wide(t)) grid("roof", { wide: { b: t }, small: sm.map((b) => ({ b })) });
-          else grid("stack", { tall: [{ b: t }], small: sm.map((b) => ({ b })) });
-        });
+      const shelf = (b) => b.kind === "pals" || (b.kind === "friends" && b.others.length > 1 && has(b, "w")) || (b.kind === "meet" && has(b, "w"));
+      const W = M.filter(shelf), S = M.filter((b) => !shelf(b));
+      const cut = (x) => S.splice(S.indexOf(x), 1)[0];
+      // пара малых: из разных семей, если есть из чего выбрать; две дружбы или две встречи рядом не стоят
+      const couple = () => { const a = S.shift(); return [a, cut(S.find((b) => !clash(a, b) && base(a) !== base(b)) || S.find((b) => !clash(a, b)) || S[0])]; };
+      if (S.length % 2) {
+        const tall = S.length > 1 && S.find((b) => has(b, "t")), bar = S.find((b) => has(b, "w"));
+        if (tall) { cut(tall); grid("stack", { tall: [{ b: take(tall) }], small: couple().map((b) => ({ b: take(b) })) }); }
+        else if (bar) W.push(cut(bar));
+        else S.shift();                                             // одна малая без пары – полным блоком
+      }
+      const twos = [];
+      while (S.length) twos.push(couple());
+      for (const w of W) {
+        const k = twos.findIndex((p) => !p.some((b) => clash(w, b)));
+        const p = k < 0 ? null : twos.splice(k, 1)[0];
+        if (p) grid("roof", { wide: { b: take(w) }, small: p.map((b) => ({ b: take(b) })) });
+        else grid("bar", { wide: { b: take(w) } });
+      }
+      while (twos.length) {
+        const p = twos.shift(), k = twos.findIndex((q) => !q.some((x) => p.some((y) => clash(x, y))));
+        const all = k < 0 ? p : [...p, ...twos.splice(k, 1)[0]];
+        grid(all.length === 4 ? "quad" : "pair", { small: all.map((b) => ({ b: take(b) })) });
       }
     }
     rest.sort(byW);
     // форма, которой больше, чем всех остальных вместе, берётся первой – иначе день кончится двумя одинаковыми подряд
-    const pick = (pool, prev) => {
+    const pick = (all, prev) => {
+      const free = all.filter((b) => !clash(prev, b)), pool = free.length ? free : all;      // сперва то, что не повторяет соседа
       const cnt = {};
       pool.forEach((b) => (cnt[base(b)] = (cnt[base(b)] || 0) + 1));
       const crowd = Object.keys(cnt).find((k) => cnt[k] > pool.length - cnt[k] && (!prev || k !== base(prev)));
       const i = crowd ? pool.findIndex((b) => base(b) === crowd) : pool.findIndex((b) => !prev || base(b) !== base(prev));
-      return pool.splice(i < 0 ? 0 : i, 1)[0];
+      return all.splice(all.indexOf(pool[i < 0 ? 0 : i]), 1)[0];
     };
+    const next = (G, prev) => G.splice(Math.max(0, G.findIndex((b) => !clash(prev, b))), 1)[0];
     const out = hero ? [hero] : [];
     if (!grids) while (rest.length) out.push(pick(rest, out[out.length - 1]));
     else {
@@ -439,7 +456,7 @@
       while (G.length || F.length) {
         const prev = out[out.length - 1];
         if (!G.length) out.push(pick(F, prev));
-        else if (!F.length || (prev && prev.kind !== "grid")) out.push(G.shift());
+        else if (!F.length || (prev && prev.kind !== "grid")) out.push(next(G, prev));
         else if (!prev) out.push(G[0].prio >= F[0].prio ? G.shift() : pick(F, prev));
         else out.push(pick(F, prev));
       }
@@ -452,7 +469,7 @@
     res.forEach((b, i) => {
       if (b.kind !== "grid") { rows = 0; return; }
       b.flip = gridN++ % 2 === 1;
-      b.join = res[i - 1]?.kind === "grid" && rows + ROWS[b.tpl] <= 4;
+      b.join = res[i - 1]?.kind === "grid" && !clash(res[i - 1], b) && rows + ROWS[b.tpl] <= 4;
       rows = b.join ? rows + ROWS[b.tpl] : ROWS[b.tpl];
     });
     return res;
@@ -477,7 +494,7 @@
   const base = (b) => FORM[b.kind] || b.kind;
 
   // ── Утилиты ──────────────────────────────────────────────────────────
-  const KIND = { gift: "подарок", together: "покупка", buy: "покупка", friends: "дружба", story: "чекины", checkin: "чекин", hex: "гексы", rides: "разгоны",
+  const KIND = { gift: "подарок", together: "покупка", buy: "покупка", friends: "дружба", pals: "дружбы", story: "чекины", checkin: "чекин", hex: "гексы", rides: "разгоны",
     bday: "день рождения", trip: "поездка", meet: "встреча", visit: "в гостях", visits: "в гостях", home: "домой", answer: "ответ", vip: "blink vip", chat: "чат школы", guests: "гости профиля",
     news: "blink news", mnew: "новинки маркета" };
   function group(list, key) {

@@ -11,7 +11,9 @@
   const Q = new URLSearchParams(location.search);
   // ?data=2 – другой юзер: real/data-2.local.json (тоже не в git)
   // ?data=demo – демо-неделя на людях стенда со всеми типами (real/demo.json, собирает tools/feed_demo.py)
-  const SRC = Q.get("data") === "demo" ? "real/demo.json" : /^\w+$/.test(Q.get("data") || "") ? `real/data-${Q.get("data")}.local.json` : "real/data.local.json";
+  // ?data=demo24 – обезличенная копия живой ленты от 24.12 (real/demo-24.json, собирает tools/feed_anon.py)
+  const DEMO = /^demo(\d*)$/.exec(Q.get("data") || "");
+  const SRC = DEMO ? `real/demo${DEMO[1] && "-"}${DEMO[1]}.json` : /^\w+$/.test(Q.get("data") || "") ? `real/data-${Q.get("data")}.local.json` : "real/data.local.json";
   // каталог карточек (cards.html): данные и раскладку даёт window.FeedCatalog, рисуем теми же функциями
   const CAT = window.FeedCatalog || null;
   let api = CAT ? await CAT.api() : await fetch(SRC).then((r) => r.json()).catch(() => null);
@@ -51,6 +53,11 @@
   const name = (id) => P[id]?.name || "";
   const nick = (id) => `<span class="feed-nick real-nick">${esc(name(id))}</span>`;
   const line = (h) => `<span class="real-line">${h}</span>`;                     // строка заголовка со своим многоточием
+  // «имя и имя» одной строкой: сокращается длинное имя, короткое и «и» видны всегда; без второго – «имя и друг»
+  const namesLine = (a, b) => {
+    const long = (x, y) => ([...name(x)].length <= 9 && [...name(y)].length > [...name(x)].length ? " real-names__n--keep" : "");
+    return `<span class="real-line real-names"><span class="real-names__n${b ? long(a, b) : ""}">${nick(a)}</span><span class="real-names__and">\u00a0и${b ? "\u00a0" : "\u00a0друг"}</span>${b ? `<span class="real-names__n${long(b, a)}">${nick(b)}</span>` : ""}</span>`;
+  };
   const verb = (id, m, f) => (P[id]?.g === "m" ? m : P[id]?.g === "f" ? f : null);
   // пол не указан – фраза без рода, через тире
   const said = (id, m, f, what) => { const v = verb(id, m, f); return v ? `${nick(id)} ${v} ${what}` : `${nick(id)} – ${what}`; };
@@ -123,17 +130,17 @@
   function friends(b) {
     if (b.others.length === 1) {
       const [a, o] = [b.hub, b.others[0]];
-      const title = name(o) ? line(`${nick(a)} и ${nick(o)}`) + line("теперь друзья") : line(nick(a)) + line("новый друг");
+      const title = name(o) ? namesLine(a, o) + line("теперь друзья") : line(nick(a)) + line("новый друг");
       return `<article class="mag-block real-love" data-io><div class="real-love__card" role="group" aria-label="${esc(strip(title))}">
-          ${tapFace(a, "real-love__a")}${tapFace(o, "real-love__b")}
+          ${tapFace(a, "real-love__a")}${tapFace(o, "real-love__b real-pop")}
           <span class="real-love__text"><span class="real-love__title">${title}</span></span>
         </div></article>`;
     }
     const n = b.total ?? b.others.length;                // в ответе до 10 новых, всего – count
     const lay = CHAIN[Math.min(n, 4)];
     const shown = n > 4 ? b.others.slice(0, 3) : b.others;
-    const faces = shown.map((id, i) => tapFace(id, "real-love__face", `--x:${lay.at[i][0]}px;--y:${lay.at[i][1]}px;--r:${lay.at[i][2]}deg;--s:${lay.s}px;--i:${i}`)).join("")
-      + (n > 4 ? `<button class="real-love__more real-tap" type="button" data-open="friends" data-id="${esc(b.hub)}" aria-label="${esc(`все новые друзья ${name(b.hub)}`)}" style="--x:${lay.at[3][0]}px;--y:${lay.at[3][1]}px;--i:3">+${n - 3}</button>` : "");
+    const faces = shown.map((id, i) => tapFace(id, "real-love__face real-pop", `--x:${lay.at[i][0]}px;--y:${lay.at[i][1]}px;--r:${lay.at[i][2]}deg;--s:${lay.s}px;--i:${i}`)).join("")
+      + (n > 4 ? `<button class="real-love__more real-tap real-pop" type="button" data-open="friends" data-id="${esc(b.hub)}" aria-label="${esc(`все новые друзья ${name(b.hub)}`)}" style="--x:${lay.at[3][0]}px;--y:${lay.at[3][1]}px;--i:3">+${n - 3}</button>` : "");
     const what = count(n, ["нового друга", "новых друга", "новых друзей"]);
     const v = verb(b.hub, "добавил", "добавила");
     const title = line(v ? `${nick(b.hub)} ${v}` : nick(b.hub)) + line(what);
@@ -162,7 +169,7 @@
   const cell = (item, cls = "", priceCls = "") => `<span class="real-cell ${cls}${item.type === "map_style" ? " real-cell--map" : ""}">
       ${item.type === "sticker" ? `<span class="real-cell__glow" aria-hidden="true"><img src="${esc(item.image_url)}" alt=""></span>` : ""}
       <span class="real-cell__item"><img class="real-cell__art" src="${esc(item.image_url)}" alt=""></span>
-      ${item.price ? `<span class="real-cell__price ${priceCls}"><img src="${A}/market-hub/lesha/coin.svg" alt="монет"><span data-count="${item.price}">${item.price}</span></span>` : ""}
+      ${item.price ? `<span class="real-cell__price ${priceCls}"><img src="${A}/market-hub/lesha/coin.svg" alt="монет"><span>${item.price}</span></span>` : ""}
     </span>`;
   // стиль карты – снимок стиля в белой рамке
   const frame = (item, inner = "") => `<span class="mag-buy__frame real-frame"><img class="feed-buy__map" src="${esc(item.image_url)}" alt="">${inner}</span>`;
@@ -178,11 +185,11 @@
       stage = `<span class="real-style">${frame(one, `<span class="feed-snap__pin">${pin(b.who, 52)}</span>`)}</span>`;
       title = said(b.who, "купил", "купила", `${thing(one)}${forPrice(one.price)}`);
     } else if (items.length === 1) {
-      stage = `<span class="real-show${right ? " real-show--right" : ""}">${cell(one, "real-show__cell")}${sq(b.who, "real-show__face")}</span>`;
+      stage = `<span class="real-show${right ? " real-show--right" : ""}">${cell(one, "real-show__cell")}${sq(b.who, "real-show__face real-pop")}</span>`;
       title = said(b.who, "купил", "купила", thing(one));
     } else {
       const three = [...items].sort((a, c) => c.price - a.price).slice(0, 3);
-      stage = `<span class="real-fan real-fan--${three.length}">${three.map((i) => cell(i, "real-fan__cell")).join("")}${sq(b.who, "real-fan__face")}</span>`;
+      stage = `<span class="real-fan real-fan--${three.length}">${three.map((i) => cell(i, "real-fan__cell")).join("")}${sq(b.who, "real-fan__face real-pop")}</span>`;
       title = said(b.who, "купил", "купила", count(items.length, f));
     }
     return `<article class="mag-block real-buy" data-io>
@@ -199,9 +206,9 @@
     const map = it.type === "map_style";
     // «вася и алеся купили стикер кот», «7 друзей купили стикер кот»; у стиля карты – цена в заголовке
     const title = `${both ? `${nick(b.who[0])} и ${nick(b.who[1])}` : count(n, ["друг", "друга", "друзей"])} купили ${thing(it)}${map ? forPrice(it.price) : ""}`;
-    const corners = n === 2 ? b.who.map((id, i) => sq(id, `real-corner real-corner--${i}`, `--i:${i}`)).join("") : "";
+    const corners = n === 2 ? b.who.map((id, i) => sq(id, `real-corner real-corner--${i} real-pop`, `--i:${i}`)).join("") : "";
     const named = [...b.who.filter((id) => name(id) && P[id]?.photo), ...b.who.filter((id) => !(name(id) && P[id]?.photo))];
-    const stack = n >= 3 ? `<span class="real-stack">${named.slice(0, 3).map((id, i) => sq(id, "real-stack__face", `--i:${i}`)).join("")}${n > 3 ? `<span class="real-stack__more" style="--i:3">+${n - 3}</span>` : ""}</span>` : "";
+    const stack = n >= 3 ? `<span class="real-stack">${named.slice(0, 3).map((id, i) => sq(id, "real-stack__face real-pop", `--i:${i}`)).join("")}${n > 3 ? `<span class="real-stack__more real-pop" style="--i:3">+${n - 3}</span>` : ""}</span>` : "";
     const stage = map
       ? `<span class="real-style${n >= 3 ? " real-style--stack" : ""}">${frame(it)}${corners}${stack}</span>`
       : `<span class="real-show real-show--flat${n >= 3 ? " real-show--stack" : ""}">${cell(it, "real-show__cell")}${corners}${stack}</span>`;
@@ -323,13 +330,13 @@
   // время – когда встретились; началось в другой день – без времени (from: null)
   const meetWhen = (b) => (b.from === null ? "встреча" : `встреча ${hhmm(b.from ?? b.ts)}`);
   // двое: оба с именем – «саша и лёва вместе»; имя у одного – «саша и друг вместе»; от трёх – «5 друзей вместе»
-  const meetDuo = (b) => { if (b.who.length !== 2) return null; const n = b.who.filter(name); return n.length === 2 ? `${nick(n[0])} и ${nick(n[1])}` : n.length ? `${nick(n[0])} и друг` : null; };
+  const meetDuo = (b) => { if (b.who.length !== 2) return null; const n = b.who.filter(name); return n.length === 2 ? namesLine(n[0], n[1]) : n.length ? namesLine(n[0]) : null; };
   function meet(b) {
     const ids = b.who.slice(0, 5);
     const arc = MEET_ARC[Math.max(2, ids.length)];
     const pins = arc.map(([dx, dy, size, r], i) => `<span class="mag-meet__pin" style="--dx:${dx}px;--dy:${dy}px;--r:${r}deg;--i:${i}">${pin(ids[i], size)}</span>`).join("");
     const duo = meetDuo(b);
-    const title = duo ? line(duo) + line("вместе") : line(`${count(b.who.length, ["друг", "друга", "друзей"])} вместе`);
+    const title = duo ? duo + line("вместе") : line(`${count(b.who.length, ["друг", "друга", "друзей"])} вместе`);
     return `<article class="mag-block real-meet${b.live ? " real-meet--live" : ""}" data-io><button class="real-meet__card pressable" type="button" aria-label="${esc(strip(title))}">
         ${nightMap()}
         <span class="real-meet__spot">${pins}</span>
@@ -349,16 +356,16 @@
       ${notes(b)}</button><h3 class="mag__mid real-buy__title">${answerSay(b)}</h3></article>`;
 
   // blink vip – покупка: фото, звезда со свечением, логотип внахлёст
-  const vipSay = (b) => `${nick(b.who)} теперь VIP`;   // VIP – всегда большими
+  const vipSay = (b) => `${nick(b.who)} теперь\u00a0VIP`;   // VIP – всегда большими
   const vip = (b) => `<article class="mag-block real-buy real-vip" data-io>
       <button class="real-buy__art pressable" type="button" aria-label="${esc(strip(vipSay(b)))}"><span class="real-vip__stage">
         <span class="real-cell__glow real-vip__glow" aria-hidden="true"><img src="${A}/market/vip-star.png" alt=""></span>
-        ${sq(b.who, "real-vip__photo")}<img class="real-vip__star real-cell__art" src="${A}/market/vip-star.png" alt=""><img class="real-vip__logo" src="${A}/market-hub/item/vip-logo.png" alt="">
+        ${sq(b.who, "real-vip__photo real-pop")}<img class="real-vip__star real-cell__art" src="${A}/market/vip-star.png" alt=""><img class="real-vip__logo" src="${A}/market-hub/item/vip-logo.png" alt="">
       </span></button>
       <h3 class="mag__mid real-buy__title">${vipSay(b)}</h3>${want({ type: "vip" })}</article>`;
   const vipTile = (b, size, area) => `<button class="real-tile real-tile--buy real-tile--vip real-tile--${size === "s" ? "s" : "s real-tile--tall"} pressable" type="button" style="--area:${area}" aria-label="${esc(strip(vipSay(b)))}">
       <span class="real-cell__glow real-tile__glow" aria-hidden="true"><img src="${A}/market/vip-star.png" alt=""></span><img class="real-cell__art real-tile__item" src="${A}/market/vip-star.png" alt="">
-      ${faces2([b.who], "real-tile__face")}<span class="real-tile__say">${vipSay(b)}</span></button>`;
+      ${faces2([b.who], "real-tile__face")}${say2(line(nick(b.who)), "теперь VIP")}</button>`;
 
   // день рождения: gradients/08 – пятно слева за фото, правая половина тёмная под текст; коробки нет
   const bday = (b) => `<article class="mag-block real-bday" data-io><div class="real-bday__card">
@@ -378,18 +385,18 @@
   const trip = (b) => `<article class="mag-block mag-trip real-trip${b.land ? "" : " real-trip--far"}" data-io>
       <button class="mag-trip__card pressable" type="button" data-open="profile" data-id="${esc(b.who)}" aria-label="${esc(`${strip(tripSay(b))}${b.km ? `, ${b.km} км от дома` : ""}`)}">
         ${b.land ? `<img class="mag-trip__land" src="${esc(b.land)}" alt="">` : ""}
-        <span class="real-trip__who${b.land ? "" : " real-trip__who--far"}">${sq(b.who, "real-trip__face")}</span>
+        <span class="real-trip__who${b.land ? "" : " real-trip__who--far"}">${sq(b.who, "real-trip__face real-pop")}</span>
         <span class="mag-trip__text"><span class="real-trip__title${Math.max(...tripLines(b).map((s) => [...s].length)) > 15 ? " real-trip__title--long" : ""}">${tripSay(b)}</span>
           ${b.km && b.land ? `<span class="real-pill real-trip__km">${b.km}${NB}км от дома</span>` : ""}</span>
-        ${b.km && !b.land ? `<span class="real-trip__far"><span class="feed-ride-post__speed real-trip__num">${num(b.km, `data-count="${b.km}"`)}<span class="feed-ride-post__unit">км от дома</span></span></span>` : ""}
+        ${b.km && !b.land ? `<span class="real-trip__far"><span class="feed-ride-post__speed real-trip__num">${num(b.km, "")}<span class="feed-ride-post__unit">км от дома</span></span></span>` : ""}
       </button></article>`;
 
   // гости профиля (blink vip): глаза – метафора «тебя смотрели», лица гостей веером; свой градиент (16), не как у дружб
   const GUEST_FAN = [[150, 28, -6], [214, 64, 5], [262, 22, -4], [178, 104, 4], [246, 118, -5]];
   function guests(b) {
     const ids = [...b.who.filter((id) => P[id]?.photo), ...b.who.filter((id) => !P[id]?.photo)].slice(0, 4);
-    const faces = ids.map((id, i) => tapFace(id, "real-love__face", `--x:${GUEST_FAN[i][0]}px;--y:${GUEST_FAN[i][1]}px;--r:${GUEST_FAN[i][2]}deg;--s:${i ? 64 : 80}px;--i:${i}`)).join("")
-      + (b.count > ids.length ? `<span class="real-love__more" style="--x:${GUEST_FAN[4][0]}px;--y:${GUEST_FAN[4][1]}px;--i:4">+${b.count - ids.length}</span>` : "");
+    const faces = ids.map((id, i) => tapFace(id, "real-love__face real-pop", `--x:${GUEST_FAN[i][0]}px;--y:${GUEST_FAN[i][1]}px;--r:${GUEST_FAN[i][2]}deg;--s:${i ? 64 : 80}px;--i:${i}`)).join("")
+      + (b.count > ids.length ? `<span class="real-love__more real-pop" style="--x:${GUEST_FAN[4][0]}px;--y:${GUEST_FAN[4][1]}px;--i:4">+${b.count - ids.length}</span>` : "");
     const title = line("твой профиль") + line(`смотрели ${count(b.count, ["человек", "человека", "человек"])}`);
     return `<article class="mag-block real-love real-guests" data-io><div class="real-love__card real-guests__card" role="group" aria-label="${esc(strip(title))}">
         <img class="real-guests__eyes" src="${A}/stickers/eyes.webp" alt="">${faces}
@@ -449,12 +456,12 @@
 
   // возможные друзья – не событие: карусель карточек экрана друзей после первого дня
   // статичное фото – как пин: скруглённый квадрат в белой обводке с наклоном, без затемнения; кнопка ниже фото, не на нём.
-  // Ник – если бэк его прислал (name пустой – строка пустая, высота сохраняется, фото стоят ровно)
+  // Имя, а без него ник (username); нет ни того ни другого – строки нет, фото крупнее и по центру
   const suggestions = (list) => `<section class="mag-block real-suggest" aria-label="возможные друзья">
       <h2 class="real-suggest__head">возможные друзья</h2>
-      <div class="real-suggest__track">${list.map((s, i) => `<div class="real-sg"><div class="real-sg__card">
+      <div class="real-suggest__track">${list.map((s, i) => `<div class="real-sg"><div class="real-sg__card${name(s.id) ? "" : " real-sg__card--noname"}">
           <img class="real-sg__pattern" src="${A}/icons/star-pattern.svg" alt="">
-          <span class="real-sg__name">${esc(name(s.id))}</span>
+          ${name(s.id) ? `<span class="real-sg__name">${esc(name(s.id))}</span>` : ""}
           ${sq(s.id, `real-sg__photo${i % 2 ? " real-sg__photo--r" : ""}`)}
           <button class="button button--primary real-sg__add pressable" type="button" data-add aria-pressed="false" aria-label="${esc(`добавить ${name(s.id) || "в друзья"}`)}">добавить</button></div>
         ${s.n ? `<span class="real-sg__mutual">${s.mutual.length ? `<span class="real-sg__faces" aria-hidden="true">${s.mutual.slice(0, 2).map((m, k) => sq(m, "real-sg__mface", `--i:${k}`)).join("")}</span>` : ""}${count(s.n, ["общий", "общих", "общих"])}</span>` : ""}
@@ -465,23 +472,25 @@
           <span class="suggestion__all-label">посмотреть<br>всех</span></button></div></div></section>`;
 
   // ── Модульная сетка дня: плитки T (175 × 311), S (175 × 151.5), W (358 × 151.5) ──
-  const SPAN = { stack: ["t", "s", "s"], duo: ["t", "t"], chess: ["t", "s", "s", "t"], shelf: ["t", "t", "w"], quad: ["s", "s", "s", "s"], roof: ["s", "s", "w"] };
-  const AREA = { stack: ["t", "a", "b"], duo: ["t", "u"], chess: ["t", "a", "b", "u"], shelf: ["t", "u", "w"], quad: ["a", "b", "c", "d"], roof: ["a", "b", "w"] };
-  const faces2 = (ids, cls) => `<span class="real-tile__faces">${ids.slice(0, 3).map((id, i) => sq(id, cls, `--i:${i}`)).join("")}${ids.length > 3 ? `<span class="real-tile__more">+${ids.length - 3}</span>` : ""}</span>`;
+  const SPAN = { stack: ["t", "s", "s"], duo: ["t", "t"], chess: ["t", "s", "s", "t"], shelf: ["t", "t", "w"], quad: ["s", "s", "s", "s"], roof: ["s", "s", "w"], pair: ["s", "s"], bar: ["w"] };
+  const AREA = { stack: ["t", "a", "b"], duo: ["t", "u"], chess: ["t", "a", "b", "u"], shelf: ["t", "u", "w"], quad: ["a", "b", "c", "d"], roof: ["a", "b", "w"], pair: ["a", "b"], bar: ["w"] };
+  // до трёх лиц; больше – два и «+N», чтобы ряд не заходил на цену и предмет
+  const faces2 = (all, cls) => ((ids, more) => `<span class="real-tile__faces">${ids.map((id, i) => sq(id, `${cls} real-pop`, `--i:${i}`)).join("")}${more ? `<span class="real-tile__more real-pop" style="--i:2">+${more}</span>` : ""}</span>`)(all.slice(0, all.length > 3 ? 2 : 3), all.length > 3 ? all.length - 2 : 0);
   const whoOf = (b) => [].concat(b.who);
   const itemOf = (b) => b.item || b.items[0];
-  const cellPrice = (item) => (item.price ? `<span class="real-tile__price"><img src="${A}/market-hub/lesha/coin.svg" alt="монет"><span data-count="${item.price}">${item.price}</span></span>` : "");
+  const cellPrice = (item) => (item.price ? `<span class="real-tile__price"><img src="${A}/market-hub/lesha/coin.svg" alt="монет"><span>${item.price}</span></span>` : "");
 
   function rideTile(b, size, area) {
     const x = b.rides[0];
     return `<div class="real-tile real-tile--ride real-tile--${size}" style="--area:${area}">
       <button class="real-tile__scene pressable" type="button" aria-label="${esc(`${name(x.who)} ${x.kmh} км/ч, ${hhmm(x.ts)}`)}"><span class="feed-ride" data-ride="${x.kmh}" data-who="${x.who}"></span></button>
-      ${size === "s" ? "" : `<span class="real-tile__when">${caps(hhmm(x.ts))}</span>`}
-      <span class="real-tile__ride"><span class="real-tile__speed">${num(x.kmh, "data-ride-speed")}<span class="feed-ride-post__unit">км/ч</span></span><span class="real-tile__name">${nick(x.who)}</span></span>
+      ${size === "s" ? `<span class="real-tile__ride">${caps("разгон")}<span class="real-tile__name">${nick(x.who)}</span></span>`   /* скорость – на пине, второго числа нет */
+        : `<span class="real-tile__when">${caps(hhmm(x.ts))}</span>
+      <span class="real-tile__ride"><span class="real-tile__speed">${num(x.kmh, "data-ride-speed")}<span class="feed-ride-post__unit">км/ч</span></span><span class="real-tile__name">${nick(x.who)}</span></span>`}
     </div>`;
   }
 
-  // фраза малой плитки: кто, что сделал и что купил – «2 друга купили стиль карты «гарри поттер»»
+  // фраза малой плитки: кто, что сделал и что купил – «2 друга купили стиль карты гарри поттер», до трёх строк
   const sayBuy = (ids, it) => {
     const what = thing(it);
     if (ids.length > 1) return `<span class="real-tile__who">${count(ids.length, ["друг", "друга", "друзей"])}</span> купили ${what}`;
@@ -491,14 +500,8 @@
   function buyTile(b, size, area) {
     const it = itemOf(b), ids = whoOf(b), many = ids.length > 1;
     const label = many ? `${count(ids.length, ["друг", "друга", "друзей"])} купили ${strip(thing(it))}` : `${name(ids[0])} купил ${strip(thing(it))}`;
-    if (size === "t") {
-      const text = many ? `${ids.length === 2 && ids.every(name) ? `${nick(ids[0])} и ${nick(ids[1])}` : count(ids.length, ["друг", "друга", "друзей"])} купили ${thing(it)}` : said(ids[0], "купил", "купила", thing(it));
-      return `<button class="real-tile real-tile--buy real-tile--t real-half pressable" type="button" data-open="market-item" data-item="${esc(it.id ?? "")}" style="--area:${area}" aria-label="${esc(label)}">
-        <span class="real-half__stage">${cell(it, "real-tile__cell")}${faces2(ids, "real-tile__face")}</span>
-        <span class="feed-tile__text">${text}</span></button>`;
-    }
     const map = it.type === "map_style";
-    return `<button class="real-tile real-tile--buy real-tile--s${map ? " real-tile--style" : ""} pressable" type="button" data-open="market-item" data-item="${esc(it.id ?? "")}" style="--area:${area}" aria-label="${esc(label)}">
+    return `<button class="real-tile real-tile--buy real-tile--s${size === "t" ? " real-tile--tall" : ""}${map ? " real-tile--style" : ""} pressable" type="button" data-open="market-item" data-item="${esc(it.id ?? "")}" style="--area:${area}" aria-label="${esc(label)}">
       ${map ? `<img class="real-tile__map" src="${esc(it.image_url)}" alt="">${ids.length === 1 ? `<span class="feed-snap__pin real-tile__pin">${pin(ids[0], 36)}</span>` : ""}`
         : `${it.type === "sticker" ? `<span class="real-cell__glow real-tile__glow" aria-hidden="true"><img src="${esc(it.image_url)}" alt=""></span>` : ""}<img class="real-cell__art real-tile__item" src="${esc(it.image_url)}" alt="">`}
       ${map && ids.length === 1 ? "" : faces2(ids, "real-tile__face")}${cellPrice(it)}
@@ -506,49 +509,49 @@
     </button>`;
   }
 
-  // ── Плитки дружбы, встречи и поездки (раунд 33, решение ui-designer): дни без фото тоже собираются в сетку ──
-  const palText = (b) => (name(b.others[0]) ? `${nick(b.hub)} и ${nick(b.others[0])} теперь друзья` : `${nick(b.hub)} новый друг`);
-  const palLabel = (b) => strip(palText(b));
-  const loveTile = (b, area) => `<div class="real-tile real-tile--love real-tile--t" role="group" style="--area:${area}" aria-label="${esc(palLabel(b))}">
-      ${tapFace(b.hub, "real-tile__pal real-tile__pal--a")}${tapFace(b.others[0], "real-tile__pal real-tile__pal--b")}
-      <span class="real-love__text real-tile__text"><span class="real-love__title">${name(b.others[0]) ? ([...name(b.hub) + name(b.others[0])].length > 11 ? line(`${nick(b.hub)} и`) + line(nick(b.others[0])) : line(`${nick(b.hub)} и ${nick(b.others[0])}`)) + line("теперь друзья") : line(nick(b.hub)) + line("новый друг")}</span></span></div>`;
-  // пара S: два лица 56 внахлёст слева сверху, фраза до трёх строк – имена белым
-  const palTile = (b, area) => `<div class="real-tile real-tile--pal real-tile--s" role="group" style="--area:${area}" aria-label="${esc(palLabel(b))}">
-      ${tapFace(b.hub, "real-tile__duo real-tile__duo--a")}${tapFace(b.others[0], "real-tile__duo real-tile__duo--b")}
-      <span class="real-tile__say">${palText(b)}</span></div>`;
+  // ── Плитки дружбы и встречи (раунд 36, решение ui-designer). Правило фразы: имя может сократиться, смысл – своя строка целиком ──
+  const say2 = (who, what, cls = "") => `<span class="real-tile__say real-tile__say--two ${cls}">${who}${line(what)}</span>`;
+  const palWhat = (b) => (name(b.others[0]) ? "теперь друзья" : "новый друг");
+  const palWho = (b) => (name(b.others[0]) ? namesLine(b.hub, b.others[0]) : line(nick(b.hub)));
+  // пара S: два лица 56 внахлёст слева сверху
+  const palTile = (b, area) => `<div class="real-tile real-tile--pal real-tile--s" role="group" style="--area:${area}" aria-label="${esc(`${name(b.hub)}${name(b.others[0]) ? ` и ${name(b.others[0])}` : ""} ${palWhat(b)}`)}">
+      ${tapFace(b.hub, "real-tile__duo real-tile__duo--a")}${tapFace(b.others[0], "real-tile__duo real-tile__duo--b real-pop")}
+      ${say2(palWho(b), palWhat(b))}</div>`;
 
-  // серия: «лина добавила» / «4 новых друга»; мелкие лица одним рядом – одна кнопка «все новые друзья»
-  const seriesSay = (b) => { const v = verb(b.hub, "добавил", "добавила"); return [v ? `${nick(b.hub)} ${v}` : nick(b.hub), count(b.total ?? b.others.length, ["нового друга", "новых друга", "новых друзей"])]; };
   const crowd = (b, n, cls) => {
     const ids = b.others.slice(0, b.others.length > n ? n - 1 : n), more = (b.total ?? b.others.length) - ids.length;
-    return ids.map((id, i) => sq(id, cls, `--i:${i + 1}`)).join("") + (more ? `<span class="real-tile__more ${cls}" style="--i:${ids.length + 1}">+${more}</span>` : "");
+    return ids.map((id, i) => sq(id, `${cls} real-pop`, `--i:${i}`)).join("") + (more ? `<span class="real-tile__more ${cls} real-pop" style="--i:${ids.length}">+${more}</span>` : "");
   };
   const allNew = (b, inner, cls) => `<button class="real-tap ${cls}" type="button" data-open="friends" data-id="${esc(b.hub)}" aria-label="${esc(`все новые друзья ${name(b.hub)}`)}">${inner}</button>`;
+  // серия плиткой: «костя» / «2 новых друга» – без глагола, поэтому пол не важен; герой крупнее, новые друзья рядом
   function seriesTile(b, size, area) {
-    const [l1, l2] = seriesSay(b), label = strip(`${l1} ${l2}`);
-    if (size === "s") return `<div class="real-tile real-tile--series real-tile--s" role="group" style="--area:${area}" aria-label="${esc(label)}">
-        <span class="real-tile__row">${tapFace(b.hub, "real-tile__lead")}${allNew(b, crowd(b, 2, "real-tile__mini"), "real-tile__minis")}</span>
-        <span class="real-tile__say real-tile__say--two">${line(nick(b.hub))}${line(`${verb(b.hub, "добавил", "добавила") || ""} ${l2}`.trim())}</span></div>`;
+    const what = count(b.total ?? b.others.length, ["новый друг", "новых друга", "новых друзей"]), label = `${name(b.hub)}: ${what}`;
     const wide = size === "w";
-    return `<div class="real-tile real-tile--love real-tile--series real-tile--${size}" role="group" style="--area:${area}" aria-label="${esc(label)}">
-        ${wide ? `<span class="real-tile__row real-tile__row--w">${tapFace(b.hub, "real-tile__lead")}${allNew(b, crowd(b, 3, "real-tile__mid"), "real-tile__mids")}</span>`
-          : `${tapFace(b.hub, "real-tile__pal real-tile__pal--a")}${allNew(b, crowd(b, 3, "real-tile__mini"), "real-tile__minis real-tile__minis--t")}`}
-        <span class="real-love__text real-tile__text"><span class="real-love__title">${line(l1)}${line(l2)}</span></span></div>`;
+    return `<div class="real-tile real-tile--series real-tile--${wide ? "w" : "s"}" role="group" style="--area:${area}" aria-label="${esc(label)}">
+        <span class="real-tile__row">${tapFace(b.hub, "real-tile__lead")}${allNew(b, wide ? crowd(b, 4, "real-tile__mid") : crowd(b, 2, "real-tile__mini"), wide ? "real-tile__mids" : "real-tile__minis")}</span>
+        ${wide ? `<span class="real-tile__cap">${line(nick(b.hub))}${line(what)}</span>` : say2(line(nick(b.hub)), what)}</div>`;
+  }
+  // сводка дружб секции: лица тех, у кого новые друзья, – до пяти и «+N»
+  function palsTile(b, area) {
+    const n = b.who.length, ids = b.who.slice(0, n > 6 ? 5 : 6), who = count(n, ["друг", "друга", "друзей"]);
+    return `<div class="real-tile real-tile--series real-tile--pals${n < 4 ? " real-tile--few" : ""} real-tile--w" role="group" style="--area:${area}" aria-label="${esc(`${who} добавили новых друзей`)}">
+        <span class="real-tile__row">${ids.map((id, i) => tapFace(id, "real-tile__head real-pop", `--i:${i}`)).join("")}${n > ids.length ? `<span class="real-tile__more real-tile__head real-pop" style="--i:${ids.length}">+${n - ids.length}</span>` : ""}</span>
+        <span class="real-tile__cap">${line(who)}${line("добавили новых друзей")}</span></div>`;
   }
 
-  // встреча: ночная карта, пины (до трёх по 36, дальше по 20, не больше пяти), текст белым на затемнении
-  const MEET_AT = { w: [["66%", "40%"], ["80%", "26%"], ["90%", "54%"], ["56%", "22%"], ["74%", "62%"]],
-    t: [["36%", "26%"], ["66%", "20%"], ["52%", "42%"], ["24%", "46%"], ["80%", "40%"]], s: [["38%", "32%"], ["62%", "42%"]] };
+  // встреча: ночная карта, пины (до трёх по 36, дальше по 20, не больше пяти). S – двое, W – от трёх.
+  // Кадр карты и расстановка пинов чередуются, чтобы две встречи в ленте не были одной картинкой
+  const MEET_AT = { w: [[["66%", "40%"], ["80%", "26%"], ["90%", "54%"], ["56%", "22%"], ["74%", "62%"]], [["72%", "58%"], ["58%", "36%"], ["86%", "38%"], ["94%", "66%"], ["70%", "24%"]]],
+    s: [[["38%", "36%"], ["62%", "46%"]], [["64%", "34%"], ["40%", "50%"]]] };
+  let meetN = 0;
   function meetTile(b, size, area) {
-    const n = b.who.length, duo = meetDuo(b);
-    const say = duo ? `${duo} вместе` : `<span class="real-tile__who">${count(n, ["друг", "друга", "друзей"])}</span> вместе`;
-    const ids = b.who.slice(0, size === "s" ? 2 : 5);
-    const pins = ids.map((id, i) => pinAt(id, i < 3 ? 36 : 20, MEET_AT[size][i][0], MEET_AT[size][i][1], {}, i)).join("");
-    const more = size === "s" && n > 2 ? `<span class="real-tile__more real-tile__more--map">+${n - 2}</span>` : "";
-    const text = size === "s" ? `<span class="real-tile__say real-map__say">${say}</span>`
-      : `<span class="real-shot__text">${caps(meetWhen(b))}<span class="real-tile__title">${duo ? line(duo) + line("вместе") : size === "t" ? line(count(n, ["друг", "друга", "друзей"])) + line("вместе") : line(`${count(n, ["друг", "друга", "друзей"])} вместе`)}</span></span>`;
-    return `<div class="real-tile real-tile--map real-tile--meet real-tile--${size}" role="group" style="--area:${area}" aria-label="${esc(strip(say))}">
-        ${nightMap()}${pins}${more}${text}</div>`;
+    const n = b.who.length, k = size === "w" ? "w" : "s", at = MEET_AT[k][meetN++ % 2];
+    const pins = b.who.slice(0, at.length).map((id, i) => pinAt(id, i < 3 ? 36 : 20, at[i][0], at[i][1], {}, i)).join("");
+    const duo = meetDuo(b), who = duo || line(count(n, ["друг", "друга", "друзей"]));
+    const text = k === "s" ? say2(who, "вместе", "real-map__say")
+      : `<span class="real-shot__text">${caps(meetWhen(b))}<span class="real-tile__title">${line(`${count(n, ["друг", "друга", "друзей"])} вместе`)}</span></span>`;
+    return `<div class="real-tile real-tile--map real-tile--meet real-tile--${k}" role="group" style="--area:${area}" aria-label="${esc(`${strip(who)} вместе`)}">
+        ${nightMap()}${pins}${text}</div>`;
   }
 
   // поездка без модели города: T – на gradients/11, фото 88, число досчитывает; S – лицо 32, «1421 км» на месте цены
@@ -562,8 +565,8 @@
     }
     return `<button class="real-tile real-tile--trip real-tile--t pressable" type="button" data-open="profile" data-id="${esc(b.who)}" style="--area:${area}" aria-label="${esc(label)}">
         <span class="real-tile__text real-tile__text--top"><span class="real-tile__title">${verb(b.who, "посетил", "посетила") ? tripSay(b) : line(nick(b.who)) + line("прибывает") + line(`в город ${esc(b.city)}`)}</span></span>
-        ${sq(b.who, "real-tile__traveler")}
-        ${b.km ? `<span class="real-tile__ride"><span class="real-tile__speed real-tile__speed--km">${num(b.km, `data-count="${b.km}"`)}<span class="feed-ride-post__unit">км от дома</span></span></span>` : ""}</button>`;
+        ${sq(b.who, "real-tile__traveler real-pop")}
+        ${b.km ? `<span class="real-tile__ride"><span class="real-tile__speed real-tile__speed--km">${num(b.km, "")}<span class="feed-ride-post__unit">км от дома</span></span></span>` : ""}</button>`;
   }
 
   function tile(x, size, area) {
@@ -578,7 +581,8 @@
     if (b.kind === "visit") return visitTile(b, size, area);
     if (b.kind === "answer") return answerTile(b, area);
     if (b.kind === "vip") return vipTile(b, size, area);
-    if (b.kind === "friends") return b.others.length > 1 ? seriesTile(b, size, area) : size === "s" ? palTile(b, area) : loveTile(b, area);
+    if (b.kind === "friends") return b.others.length > 1 ? seriesTile(b, size, area) : palTile(b, area);
+    if (b.kind === "pals") return palsTile(b, area);
     if (b.kind === "meet") return meetTile(b, size, area);
     if (b.kind === "trip") return tripTile(b, size, area);
     return buyTile(b, size, area);
@@ -641,8 +645,15 @@
   else if (feed.end && !CAT) html += `<div class="feed__end"><img src="${A}/stickers/blink.webp" alt=""><span>на этом всё</span></div>`;
   $("#list").innerHTML = html;
 
+  // подпись гекса – до четырёх строк. line-clamp прячет пятую, но в поле под обводку виден её верх – поэтому режем по словам сами
+  document.fonts.ready.then(() => document.querySelectorAll(".real-hex__caption").forEach((el) => {
+    const words = el.textContent.split(/\s+/);
+    while (words.length > 1 && el.scrollHeight > el.clientHeight + 2) { words.pop(); el.textContent = `${words.join(" ").replace(/[.,!?–]+$/, "")}…`; }
+  }));
+
   document.querySelectorAll(".real-img").forEach((img) => {
-    const done = () => img.classList.add("is-loaded");
+    // фото из кэша или загруженное заранее встаёт сразу; проявляем только то, что догрузилось на глазах
+    const done = () => { const card = img.closest("[data-io]"); if (!card || !card.classList.contains("is-live")) img.classList.add("is-instant"); img.classList.add("is-loaded"); };
     if (img.complete && img.naturalWidth) done(); else { img.addEventListener("load", done); img.addEventListener("error", () => img.classList.add("is-broken")); }
   });
 
@@ -660,19 +671,16 @@
     if (el.closest(".is-in") && motion()) r.play();
   });
 
-  const tween = (ms, fn) => { const t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / ms); fn(1 - (1 - k) ** 3); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
-  const playCount = (el) => { if (!motion()) return; const to = Number(el.dataset.count); setTimeout(() => tween(600, (k) => (el.textContent = Math.round(to * k))), 500); };
   const io = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting, intersectionRatio }) => {
     target.classList.toggle("is-live", isIntersecting && motion());
     const r = rideOf.get(target);
     if (r && !isIntersecting) r.pause();
     else if (r && isIntersecting && target.classList.contains("is-in") && motion() && !r.running) r.play();
-    if (intersectionRatio >= 0.35 && !target.classList.contains("is-in")) {
+    if (intersectionRatio >= 0.15 && !target.classList.contains("is-in")) {
       target.classList.add("is-in");
       if (r) motion() ? r.play() : r.still();
-      target.querySelectorAll("[data-count]").forEach(playCount);
     }
-  }), { root: $("#scroll"), rootMargin: `-${$("#feed-head")?.offsetHeight || 0}px 0px 0px 0px`, threshold: [0, 0.35] });   // под шапкой – не видно
+  }), { root: $("#scroll"), rootMargin: `-${$("#feed-head")?.offsetHeight || 0}px 0px 0px 0px`, threshold: [0, 0.15] });   // под шапкой – не видно
   document.querySelectorAll("[data-io]").forEach((el) => io.observe(el));
   mountRides();
   addEventListener("feedride", mountRides);

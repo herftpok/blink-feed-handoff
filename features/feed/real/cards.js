@@ -58,6 +58,7 @@
   const BN = "17", POST = "Каток в парке Горького открыт ⛸️ Отметься там чекином – друзья увидят тебя на карте";
   const news = (media, read = false, text = POST) => ({ kind: "news", who: BN, text, read, chat: 1565463941562435, msg: 1,
     media: media && { type: 1, preview_url: PH(media[0]), width: media[1], height: media[2] }, ts: TS });
+  const pals = (who) => ({ kind: "pals", who, ts: TS });
   const mnew = (count, ...items) => ({ kind: "mnew", count, items: items.map((x, i) => ({ ...x, id: 400 + i })), ts: TS });
   const MSGS = [["5", "кто делал домашку по химии"], ["4", "я, но там половина неправильно"], ["2", "скиньте фотку расписания на завтра"],
     ["1", "физры не будет, физрук заболел"], ["3", "ура"], ["6", "а контрольная по алгебре в силе?"]];
@@ -85,11 +86,12 @@
       ["данные", [["пара", pair("1", "2")], ["пара, у второго нет имени – «новый друг»", pair("3", NONAME)], ["пара с длинным именем", pair(LONG, "4")],
         ["серия: 2 друга – по 96", chain("5", ids(6, 7))], ["3 друга – по 80", chain("1", ids(2, 3, 4))], ["4 друга – 64 кластером", chain("2", ids(5, 6, 7, 8))],
         ["8 друзей – три лица и «+5»", chain("3", crowd(8, 4))], ["серия, у друзей нет имён", chain("4", [NONAME, NONAME2])], ["непросмотренное", pair("6", "7"), "new"]]],
-      ["формы", [["крупно: одна пара на весь день", pair("8", "9")], ["T в дуэте рядом с фото", grid("duo", [s(C(1)), s(pair("10", "11"))])],
-        ["S: пара и «новый друг» в четвёрке", grid("quad", [], [s(pair("1", "2")), s(pair("3", NONAME)), s(pair(LONG, "4")), s(pair("5", "6"))])],
-        ["две пары без фото – дуэт", grid("duo", [s(pair("7", "8")), s(pair("9", "10"))])],
-        ["серия W: крыша над двумя S", grid("roof", [], [s(chain("11", ids(1, 2))), s(pair("3", "4"))], s(chain("5", crowd(6, 6))))],
-        ["серия T в столбике", grid("stack", [s(chain("7", ids(8, 9, 10, 11)))], [s(pair("1", "2")), s(chain("3", ids(4, 5)))])]]],
+      ["формы", [["крупно: одна пара на весь день", pair("8", "9")], ["S: пара рядом с фото", grid("stack", [s(C(1))], [s(pair("10", "11")), s(buy("2", IT.cat))])],
+        ["S: «новый друг», у второго нет имени", grid("pair", [], [s(pair("3", NONAME)), s(vip("4"))])], ["S: длинное имя сокращается, смысл – нет", grid("pair", [], [s(pair(LONG, "4")), s(buy(LONG, IT.bee))])],
+        ["S: вторая дружба секции серией", grid("pair", [], [s(chain("5", crowd(6, 6))), s(home("8", 2))])],
+        ["W: личная карточка, 2 новых друга", grid("bar", [], [], s(chain("7", ids(8, 9))))], ["W: 10 новых друзей – три лица и «+7»", grid("bar", [], [], s(chain("3", crowd(10, 4))))],
+        ["W: сводка, 2 друга – лица 72", grid("bar", [], [], s(pals(ids(1, 2))))], ["W: сводка, 4 друга", grid("bar", [], [], s(pals(ids(3, 4, 5, 6))))], ["W: сводка, 14 друзей", grid("bar", [], [], s(pals(crowd(14, 1))))],
+        ["W: крыша над двумя S", grid("roof", [], [s(buy("11", IT.cat)), s(vip("3"))], s(chain("5", crowd(6, 6))))]]],
     ] },
     { id: "gift", title: "подарок", data: "gift: кто дарит, кому, предмет", rows: [
       ["данные", [["наклейка", { kind: "gift", who: "2", to: "1", item: IT.crown, ts: TS }], ["стикер", { kind: "gift", who: "3", to: "4", item: IT.cat, ts: TS }],
@@ -120,7 +122,7 @@
     ] },
     { id: "rides", title: "разгон", data: "speed: в дне один самый быстрый с именем", rows: [
       ["данные", [["96 км/ч", ride("1", 96)], ["299 км/ч", ride("2", 299)], ["длинный ник", ride(LONG, 187)]]],
-      ["формы", [["крупно: живая сцена", ride("3", 143)], ["T в столбике без фото", grid("stack", [s(ride("4", 255))], [s(buy("5", IT.cat)), s(vip("6"))])],
+      ["формы", [["крупно: живая сцена", ride("3", 143)], ["S: скорость только на пине", grid("pair", [], [s(ride("4", 255)), s(ride(LONG, 187))])],
         ["S в шахматке", grid("chess", [s(C(7)), s(C(8))], [s(ride("9", 210)), s(buy("10", IT.bee))])], ["W на полке", grid("shelf", [s(C(11)), s(C(1))], [], s(ride("2", 276)))]]],
     ] },
     { id: "bday", title: "день рождения", data: "birthday: именинник", rows: [
@@ -140,8 +142,9 @@
         ["3 друга", { kind: "meet", who: ids(4, 5, 6), ts: TS }], ["4 друга – крайние 36", { kind: "meet", who: ids(7, 8, 9, 10), ts: TS }], ["5 друзей", { kind: "meet", who: crowd(5, 2), ts: TS }],
         ["7 друзей – пять пинов", { kind: "meet", who: crowd(7, 3), ts: TS }], ["началась в другой день – без времени", { kind: "meet", who: ids(2, 9), from: null, ts: TS }], ["идёт сейчас – «сейчас»", { kind: "meet", who: ids(1, 4), live: true, ts: TS }]]],
       ["формы", [["крупно: герой дня или идёт сейчас", { kind: "meet", who: ids(5, 8, 11), ts: TS }],
-        ["W от 4 человек: крыша", grid("roof", [], [s({ kind: "meet", who: ids(1, 2), ts: TS }), s({ kind: "meet", who: crowd(6, 3), ts: TS })], s({ kind: "meet", who: crowd(8, 4), ts: TS }))],
-        ["T в столбике", grid("stack", [s({ kind: "meet", who: ids(6, 7, 8), ts: TS })], [s(pair("9", "10")), s({ kind: "meet", who: ["3", NONAME], ts: TS })])]]],
+        ["W от трёх человек", grid("bar", [], [], s({ kind: "meet", who: ids(6, 7, 8), ts: TS }))], ["W: 8 друзей, крыша", grid("roof", [], [s(buy("1", IT.bee)), s(vip("2"))], s({ kind: "meet", who: crowd(8, 4), ts: TS }))],
+        ["S: двое", grid("pair", [], [s({ kind: "meet", who: ids(1, 2), ts: TS }), s(buy("9", IT.cat))])], ["S: у одного нет имени", grid("pair", [], [s(vip("5")), s({ kind: "meet", who: ["3", NONAME], ts: TS })])],
+        ["S: длинное имя", grid("pair", [], [s({ kind: "meet", who: [LONG, "4"], ts: TS }), s(home("6", 1))])]]],
     ] },
     { id: "home", title: "домой", data: "home: сколько не было, сколько уже дома ", rows: [
       ["данные", [["не было 2 дня", home("4", 2)], ["меньше суток – без пилюли", home("5", 0)], ["пол не указан – без «его / её»", home(NOSEX, 3)], ["your_city – «в твоём городе», пин без домика", { ...home("8", 0), here: true }]]],
@@ -204,9 +207,10 @@
       ["шаблоны", [["столбик: T + две S", grid("stack", [s(C(1))], [s(buy("2", IT.cat)), s(home("3", 2))])], ["столбик, зеркально", grid("stack", [s(C(4))], [s(vip("5")), s(visit("6", "7"))], null, true)],
         ["дуэт: T + T", grid("duo", [s(C(8)), s(C(9))])], ["шахматка: T над S, S над T", grid("chess", [s(C(10)), s(C(11))], [s(ride("1", 199)), s(together(ids(2, 3), IT.bee))])],
         ["шахматка, зеркально", grid("chess", [s(C(4)), s(C(5))], [s(buy("6", IT.potter)), s(home("7", 1))], null, true)], ["полка: T, T и W", grid("shelf", [s(C(8)), s(C(9))], [], s(ride("10", 231)))],
-        ["без фото: столбик из модулей", grid("stack", [s(ride("11", 288))], [s(buy("1", IT.emo)), s(vip("2"))])], ["без фото: дуэт", grid("duo", [s(buy("3", IT.anime)), s(together(ids(4, 5, 6), IT.cat))])],
-        ["четвёрка: четыре S", grid("quad", [], [s(pair("1", "2")), s(ride("3", 154)), s({ kind: "trip", who: "4", city: "казань", km: 720, land: null, ts: TS }), s(pair("5", NONAME))])],
-        ["четвёрка, зеркально", grid("quad", [], [s(pair("6", "7")), s({ kind: "meet", who: crowd(5, 1), ts: TS }), s(buy("8", IT.bee)), s(pair("9", "10"))], null, true)],
+        ["без фото: столбик, высокая – покупка", grid("stack", [s(buy("11", IT.penguin))], [s(ride("1", 288)), s(vip("2"))])], ["без фото: высокая – стиль карты", grid("stack", [s(together(ids(3, 4), IT.potter))], [s(buy("1", IT.emo)), s(home("2", 1))], null, true)], ["без фото: дуэт", grid("duo", [s(buy("3", IT.anime)), s(together(ids(4, 5, 6), IT.cat))])],
+        ["четвёрка: четыре S", grid("quad", [], [s(pair("1", "2")), s(ride("3", 154)), s({ kind: "trip", who: "4", city: "казань", km: 720, land: null, ts: TS }), s(vip("5"))])],
+        ["четвёрка, зеркально", grid("quad", [], [s(pair("6", "7")), s({ kind: "meet", who: ids(5, 1), ts: TS }), s(buy("8", IT.bee)), s(home("9", 2))], null, true)],
+        ["ряд из двух S", grid("pair", [], [s(vip("8")), s(buy("9", IT.cat))])], ["одна полка W", grid("bar", [], [], s(ride("10", 210)))],
         ["крыша: W над двумя S", grid("roof", [], [s(ride("11", 201)), s(pair("1", "3"))], s({ kind: "meet", who: crowd(6, 5), ts: TS }))],
         ["крыша, зеркально – полка снизу", grid("roof", [], [s(pair("2", "4")), s(home("5", 3))], s(chain("6", crowd(4, 7))), true)]]],
     ] },
@@ -214,7 +218,7 @@
 
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   // данные стенда – ещё и для страницы правок front-27.html
-  window.FeedKit = { TS, people, ids, crowd, NONAME, NONAME2, NOSEX, LONG, IT, SHOTS, checkin, pair, chain, buy, together, ride, home, visit, answer, vip, news, mnew, MSGS, grid, s };
+  window.FeedKit = { pals, TS, people, ids, crowd, NONAME, NONAME2, NOSEX, LONG, IT, SHOTS, checkin, pair, chain, buy, together, ride, home, visit, answer, vip, news, mnew, MSGS, grid, s };
   window.FeedCatalog = {
     api: async () => ({ items: [], people, next_cursor: null }),
     render({ block, markNew, suggestions }) {

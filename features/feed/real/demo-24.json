@@ -1,0 +1,2329 @@
+{
+ "items": [
+  {
+   "id": "buy:1",
+   "type": "buy",
+   "ts": 1798131949,
+   "is_new": true,
+   "priority": 3,
+   "actors": [
+    1
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "buy:2",
+   "type": "buy",
+   "ts": 1798131949,
+   "is_new": true,
+   "priority": 3,
+   "actors": [
+    2
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "buy:3",
+   "type": "buy",
+   "ts": 1798131949,
+   "is_new": true,
+   "priority": 3,
+   "actors": [
+    2
+   ],
+   "data": {
+    "item": {
+     "id": 205,
+     "type": "map_style",
+     "price": 50,
+     "name": "гарри поттер",
+     "image_url": "../../assets/map-styles/potter-mid.webp"
+    }
+   }
+  },
+  {
+   "id": "buy:4",
+   "type": "buy",
+   "ts": 1798131949,
+   "is_new": true,
+   "priority": 3,
+   "actors": [
+    3
+   ],
+   "data": {
+    "item": {
+     "id": 400,
+     "type": "tail",
+     "price": 24,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "buy:5",
+   "type": "buy",
+   "ts": 1798131949,
+   "is_new": true,
+   "priority": 3,
+   "actors": [
+    4
+   ],
+   "data": {
+    "item": {
+     "id": 105,
+     "type": "sticker",
+     "price": 14,
+     "name": "пингвин",
+     "image_url": "../../assets/market-hub/clear/stickers/penguin.webp"
+    }
+   }
+  },
+  {
+   "id": "buy:6",
+   "type": "buy",
+   "ts": 1798131949,
+   "is_new": true,
+   "priority": 3,
+   "actors": [
+    5
+   ],
+   "data": {
+    "item": {
+     "id": 105,
+     "type": "sticker",
+     "price": 14,
+     "name": "пингвин",
+     "image_url": "../../assets/market-hub/clear/stickers/penguin.webp"
+    }
+   }
+  },
+  {
+   "id": "buy:7",
+   "type": "buy",
+   "ts": 1798131949,
+   "is_new": true,
+   "priority": 3,
+   "actors": [
+    5
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "buy:8",
+   "type": "buy",
+   "ts": 1798131749,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    1
+   ],
+   "data": {
+    "item": {
+     "id": 205,
+     "type": "map_style",
+     "price": 50,
+     "name": "гарри поттер",
+     "image_url": "../../assets/map-styles/potter-mid.webp"
+    }
+   }
+  },
+  {
+   "id": "hexes:9",
+   "type": "hexes",
+   "ts": 1798130250,
+   "is_new": false,
+   "priority": 7,
+   "actors": [
+    3
+   ],
+   "data": {
+    "cells_count": 7,
+    "likes": 0,
+    "views": 8,
+    "text": "сегодня собираемся у меня на районе",
+    "snapshot_url": "../../assets/feed/demo-hex-1.webp"
+   }
+  },
+  {
+   "id": "meet:10",
+   "type": "meet",
+   "ts": 1798129899,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    4,
+    6
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1798102370,
+    "ended_ts": 1798129899,
+    "place": null,
+    "lat": 19.851,
+    "lon": 10.328
+   }
+  },
+  {
+   "id": "meet:11",
+   "type": "meet",
+   "ts": 1798128746,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    7,
+    8,
+    9
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1798112419,
+    "ended_ts": 1798128746,
+    "place": null,
+    "lat": 15.784,
+    "lon": 17.559
+   }
+  },
+  {
+   "id": "meet:12",
+   "type": "meet",
+   "ts": 1798128439,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    10,
+    11,
+    12
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1798111419,
+    "ended_ts": 1798128439,
+    "place": null,
+    "lat": 19.928,
+    "lon": 10.345
+   }
+  },
+  {
+   "id": "friends:13",
+   "type": "friends",
+   "ts": 1798127940,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    13,
+    14,
+    15
+   ],
+   "data": {
+    "count": 2
+   }
+  },
+  {
+   "id": "meet:14",
+   "type": "meet",
+   "ts": 1798126781,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1797872378,
+    "ended_ts": 1798126781,
+    "place": null,
+    "lat": 21.269,
+    "lon": 53.371
+   }
+  },
+  {
+   "id": "buy:15",
+   "type": "buy",
+   "ts": 1798123745,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    3
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "buy:16",
+   "type": "buy",
+   "ts": 1798123738,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    3
+   ],
+   "data": {
+    "item": {
+     "id": 105,
+     "type": "sticker",
+     "price": 14,
+     "name": "пингвин",
+     "image_url": "../../assets/market-hub/clear/stickers/penguin.webp"
+    }
+   }
+  },
+  {
+   "id": "buy:17",
+   "type": "buy",
+   "ts": 1798120752,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    4
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "buy:18",
+   "type": "buy",
+   "ts": 1798116162,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    9
+   ],
+   "data": {
+    "item": {
+     "id": 105,
+     "type": "sticker",
+     "price": 14,
+     "name": "пингвин",
+     "image_url": "../../assets/market-hub/clear/stickers/penguin.webp"
+    }
+   }
+  },
+  {
+   "id": "friends:19",
+   "type": "friends",
+   "ts": 1798113497,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    24,
+    25
+   ],
+   "data": {
+    "count": 1
+   }
+  },
+  {
+   "id": "friends:20",
+   "type": "friends",
+   "ts": 1798111822,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    11,
+    26,
+    13,
+    27,
+    7,
+    28,
+    10
+   ],
+   "data": {
+    "count": 6
+   }
+  },
+  {
+   "id": "visit:21",
+   "type": "visit",
+   "ts": 1798111680,
+   "is_new": false,
+   "priority": 13,
+   "actors": [
+    12,
+    2
+   ],
+   "data": {
+    "host_home": false,
+    "minutes": 337
+   }
+  },
+  {
+   "id": "vip:22",
+   "type": "vip",
+   "ts": 1798110486,
+   "is_new": false,
+   "priority": 17,
+   "actors": [
+    29
+   ],
+   "data": {}
+  },
+  {
+   "id": "friends:23",
+   "type": "friends",
+   "ts": 1798109445,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    19,
+    16
+   ],
+   "data": {
+    "count": 1
+   }
+  },
+  {
+   "id": "friends:24",
+   "type": "friends",
+   "ts": 1798107776,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    30,
+    31,
+    32,
+    33,
+    25
+   ],
+   "data": {
+    "count": 4
+   }
+  },
+  {
+   "id": "friends:25",
+   "type": "friends",
+   "ts": 1798100158,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    34,
+    35
+   ],
+   "data": {
+    "count": 1
+   }
+  },
+  {
+   "id": "guests:26",
+   "type": "guests",
+   "ts": 1798100118,
+   "is_new": false,
+   "priority": 10,
+   "actors": [],
+   "data": {
+    "count": 2,
+    "is_vip": true,
+    "viewers": [
+     36,
+     37
+    ]
+   }
+  },
+  {
+   "id": "trip:27",
+   "type": "trip",
+   "ts": 1798088868,
+   "is_new": false,
+   "priority": 11,
+   "actors": [
+    38
+   ],
+   "data": {
+    "city": "нью-йорк",
+    "km_from_home": 6921,
+    "landmark_model_id": null
+   }
+  },
+  {
+   "id": "trip:28",
+   "type": "trip",
+   "ts": 1798087755,
+   "is_new": false,
+   "priority": 11,
+   "actors": [
+    20
+   ],
+   "data": {
+    "city": "стамбул",
+    "km_from_home": 6321,
+    "landmark_model_id": null
+   }
+  },
+  {
+   "id": "buy:29",
+   "type": "buy",
+   "ts": 1798084318,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    10
+   ],
+   "data": {
+    "item": {
+     "id": 105,
+     "type": "sticker",
+     "price": 14,
+     "name": "пингвин",
+     "image_url": "../../assets/market-hub/clear/stickers/penguin.webp"
+    }
+   }
+  },
+  {
+   "id": "buy:30",
+   "type": "buy",
+   "ts": 1798084308,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    10
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "buy:31",
+   "type": "buy",
+   "ts": 1798084230,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    10
+   ],
+   "data": {
+    "item": {
+     "id": 205,
+     "type": "map_style",
+     "price": 50,
+     "name": "гарри поттер",
+     "image_url": "../../assets/map-styles/potter-mid.webp"
+    }
+   }
+  },
+  {
+   "id": "buy:32",
+   "type": "buy",
+   "ts": 1798077487,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    39
+   ],
+   "data": {
+    "item": {
+     "id": 105,
+     "type": "sticker",
+     "price": 14,
+     "name": "пингвин",
+     "image_url": "../../assets/market-hub/clear/stickers/penguin.webp"
+    }
+   }
+  },
+  {
+   "id": "buy:33",
+   "type": "buy",
+   "ts": 1798077109,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    8
+   ],
+   "data": {
+    "item": {
+     "id": 105,
+     "type": "sticker",
+     "price": 14,
+     "name": "пингвин",
+     "image_url": "../../assets/market-hub/clear/stickers/penguin.webp"
+    }
+   }
+  },
+  {
+   "id": "buy:34",
+   "type": "buy",
+   "ts": 1798077101,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    8
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "buy:35",
+   "type": "buy",
+   "ts": 1798077097,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    39
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "buy:36",
+   "type": "buy",
+   "ts": 1798071961,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    40
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "buy:37",
+   "type": "buy",
+   "ts": 1798071931,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    40
+   ],
+   "data": {
+    "item": {
+     "id": 205,
+     "type": "map_style",
+     "price": 50,
+     "name": "гарри поттер",
+     "image_url": "../../assets/map-styles/potter-mid.webp"
+    }
+   }
+  },
+  {
+   "id": "hexes:38",
+   "type": "hexes",
+   "ts": 1798070052,
+   "is_new": false,
+   "priority": 7,
+   "actors": [
+    5
+   ],
+   "data": {
+    "cells_count": 19,
+    "likes": 48,
+    "views": 33202,
+    "text": "кто тоже живёт здесь – пишите",
+    "snapshot_url": "../../assets/feed/demo-hex-2.webp"
+   }
+  },
+  {
+   "id": "friends:39",
+   "type": "friends",
+   "ts": 1798060786,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    41,
+    27,
+    42
+   ],
+   "data": {
+    "count": 2
+   }
+  },
+  {
+   "id": "buy:40",
+   "type": "buy",
+   "ts": 1798059797,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    43
+   ],
+   "data": {
+    "item": {
+     "id": 105,
+     "type": "sticker",
+     "price": 14,
+     "name": "пингвин",
+     "image_url": "../../assets/market-hub/clear/stickers/penguin.webp"
+    }
+   }
+  },
+  {
+   "id": "buy:41",
+   "type": "buy",
+   "ts": 1798059782,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    43
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "maybe_friends:42",
+   "type": "maybe_friends",
+   "ts": 1798059600,
+   "is_new": false,
+   "priority": 18,
+   "actors": [
+    44,
+    46,
+    47,
+    48,
+    49
+   ],
+   "data": {
+    "mutual_count": 1,
+    "people": [
+     {
+      "id": 44,
+      "mutual_count": 1,
+      "mutual_ids": [
+       45
+      ]
+     },
+     {
+      "id": 46,
+      "mutual_count": 1,
+      "mutual_ids": [
+       45
+      ]
+     },
+     {
+      "id": 47,
+      "mutual_count": 1,
+      "mutual_ids": [
+       20
+      ]
+     },
+     {
+      "id": 48,
+      "mutual_count": 1,
+      "mutual_ids": [
+       38
+      ]
+     },
+     {
+      "id": 49,
+      "mutual_count": 1,
+      "mutual_ids": [
+       20
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "meet:43",
+   "type": "meet",
+   "ts": 1798059146,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    50,
+    7,
+    51,
+    8,
+    3,
+    9
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1798015041,
+    "ended_ts": 1798059146,
+    "place": null,
+    "lat": 15.784,
+    "lon": 17.56
+   }
+  },
+  {
+   "id": "meet:44",
+   "type": "meet",
+   "ts": 1798057386,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    39,
+    10,
+    11,
+    12,
+    28
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1798023810,
+    "ended_ts": 1798057386,
+    "place": null,
+    "lat": 19.928,
+    "lon": 10.344
+   }
+  },
+  {
+   "id": "buy:45",
+   "type": "buy",
+   "ts": 1798056104,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    52
+   ],
+   "data": {
+    "item": {
+     "id": 105,
+     "type": "sticker",
+     "price": 14,
+     "name": "пингвин",
+     "image_url": "../../assets/market-hub/clear/stickers/penguin.webp"
+    }
+   }
+  },
+  {
+   "id": "buy:46",
+   "type": "buy",
+   "ts": 1798056083,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    52
+   ],
+   "data": {
+    "item": {
+     "id": 402,
+     "type": "tail",
+     "price": 20,
+     "name": "желе",
+     "image_url": null
+    }
+   }
+  },
+  {
+   "id": "hexes:47",
+   "type": "hexes",
+   "ts": 1798049986,
+   "is_new": false,
+   "priority": 7,
+   "actors": [
+    3
+   ],
+   "data": {
+    "cells_count": 19,
+    "likes": 0,
+    "views": 16,
+    "text": "ищу, с кем погонять в футбол",
+    "snapshot_url": "../../assets/feed/demo-hex-1.webp"
+   }
+  },
+  {
+   "id": "guests:48",
+   "type": "guests",
+   "ts": 1798045116,
+   "is_new": false,
+   "priority": 10,
+   "actors": [],
+   "data": {
+    "count": 3,
+    "is_vip": true,
+    "viewers": [
+     53,
+     54,
+     55
+    ]
+   }
+  },
+  {
+   "id": "buy:49",
+   "type": "buy",
+   "ts": 1798044946,
+   "is_new": false,
+   "priority": 3,
+   "actors": [
+    50
+   ],
+   "data": {
+    "item": {
+     "id": 205,
+     "type": "map_style",
+     "price": 50,
+     "name": "гарри поттер",
+     "image_url": "../../assets/map-styles/potter-mid.webp"
+    }
+   }
+  },
+  {
+   "id": "speed:50",
+   "type": "speed",
+   "ts": 1798042654,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    7
+   ],
+   "data": {
+    "max_speed_kmh": 126,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "speed:51",
+   "type": "speed",
+   "ts": 1798036171,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    56
+   ],
+   "data": {
+    "max_speed_kmh": 80,
+    "chase": false,
+    "points": []
+   }
+  },
+  {
+   "id": "friends:52",
+   "type": "friends",
+   "ts": 1798032505,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    39,
+    11,
+    57
+   ],
+   "data": {
+    "count": 2
+   }
+  },
+  {
+   "id": "speed:53",
+   "type": "speed",
+   "ts": 1798026532,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    22
+   ],
+   "data": {
+    "max_speed_kmh": 233,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "speed:54",
+   "type": "speed",
+   "ts": 1798021958,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    17
+   ],
+   "data": {
+    "max_speed_kmh": 81,
+    "chase": false,
+    "points": []
+   }
+  },
+  {
+   "id": "checkin:55",
+   "type": "checkin",
+   "ts": 1798021298,
+   "is_new": false,
+   "priority": 9,
+   "actors": [
+    55
+   ],
+   "data": {
+    "photo_url": "../../assets/gorky-park/photos/pond-boats.webp",
+    "place_name": "парк горького",
+    "place_emoji": "🌳"
+   }
+  },
+  {
+   "id": "friends:56",
+   "type": "friends",
+   "ts": 1798015779,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    43,
+    25
+   ],
+   "data": {
+    "count": 1
+   }
+  },
+  {
+   "id": "speed:57",
+   "type": "speed",
+   "ts": 1798012372,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    54
+   ],
+   "data": {
+    "max_speed_kmh": 135,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "friends:58",
+   "type": "friends",
+   "ts": 1797996081,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    6,
+    58,
+    59,
+    60
+   ],
+   "data": {
+    "count": 3
+   }
+  },
+  {
+   "id": "friends:59",
+   "type": "friends",
+   "ts": 1797992090,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    20,
+    61
+   ],
+   "data": {
+    "count": 1
+   }
+  },
+  {
+   "id": "checkin:60",
+   "type": "checkin",
+   "ts": 1797980258,
+   "is_new": false,
+   "priority": 9,
+   "actors": [
+    39
+   ],
+   "data": {
+    "photo_url": "../../assets/gorky-park/photos/rink-night.webp",
+    "place_name": "каток",
+    "place_emoji": "⛸️"
+   }
+  },
+  {
+   "id": "friends:61",
+   "type": "friends",
+   "ts": 1797979170,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    4,
+    62,
+    15
+   ],
+   "data": {
+    "count": 2
+   }
+  },
+  {
+   "id": "friends:62",
+   "type": "friends",
+   "ts": 1797967067,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    12,
+    25,
+    11
+   ],
+   "data": {
+    "count": 2
+   }
+  },
+  {
+   "id": "meet:63",
+   "type": "meet",
+   "ts": 1797964023,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    51,
+    8,
+    9
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1797930870,
+    "ended_ts": 1797964023,
+    "place": null,
+    "lat": 15.784,
+    "lon": 17.56
+   }
+  },
+  {
+   "id": "friends:64",
+   "type": "friends",
+   "ts": 1797962842,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    63,
+    25,
+    64
+   ],
+   "data": {
+    "count": 2
+   }
+  },
+  {
+   "id": "speed:65",
+   "type": "speed",
+   "ts": 1797960819,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    65
+   ],
+   "data": {
+    "max_speed_kmh": 258,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "speed:66",
+   "type": "speed",
+   "ts": 1797960273,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    2
+   ],
+   "data": {
+    "max_speed_kmh": 120,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "guests:67",
+   "type": "guests",
+   "ts": 1797958434,
+   "is_new": false,
+   "priority": 10,
+   "actors": [],
+   "data": {
+    "count": 10,
+    "is_vip": true,
+    "viewers": [
+     66,
+     67,
+     3,
+     27,
+     54,
+     68,
+     69,
+     6,
+     70,
+     11
+    ]
+   }
+  },
+  {
+   "id": "friends:68",
+   "type": "friends",
+   "ts": 1797957645,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    71,
+    72
+   ],
+   "data": {
+    "count": 1
+   }
+  },
+  {
+   "id": "speed:69",
+   "type": "speed",
+   "ts": 1797957154,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    39
+   ],
+   "data": {
+    "max_speed_kmh": 146,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "meet:70",
+   "type": "meet",
+   "ts": 1797956038,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    11,
+    12
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1797954061,
+    "ended_ts": 1797956038,
+    "place": null,
+    "lat": 19.928,
+    "lon": 10.347
+   }
+  },
+  {
+   "id": "friends:71",
+   "type": "friends",
+   "ts": 1797952145,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    55,
+    73,
+    74
+   ],
+   "data": {
+    "count": 2
+   }
+  },
+  {
+   "id": "gift:72",
+   "type": "gift",
+   "ts": 1797948624,
+   "is_new": false,
+   "priority": 15,
+   "actors": [
+    30,
+    55
+   ],
+   "data": {
+    "item": {
+     "id": 302,
+     "type": "gift",
+     "price": 5,
+     "name": "корона",
+     "image_url": "../../assets/market-hub/clear/gifts/crown.webp"
+    }
+   }
+  },
+  {
+   "id": "gift:73",
+   "type": "gift",
+   "ts": 1797947719,
+   "is_new": false,
+   "priority": 15,
+   "actors": [
+    29,
+    56
+   ],
+   "data": {
+    "item": {
+     "id": 306,
+     "type": "gift",
+     "price": 50,
+     "name": "корона",
+     "image_url": "../../assets/market-hub/clear/gifts/crown.webp"
+    }
+   }
+  },
+  {
+   "id": "speed:74",
+   "type": "speed",
+   "ts": 1797939934,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    21
+   ],
+   "data": {
+    "max_speed_kmh": 186,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "market_new:75",
+   "type": "market_new",
+   "ts": 1797929192,
+   "is_new": false,
+   "priority": 20,
+   "actors": [],
+   "data": {
+    "count": 2,
+    "items": [
+     {
+      "id": 105,
+      "type": "sticker",
+      "price": 14,
+      "name": "пингвин",
+      "image_url": "../../assets/market-hub/clear/stickers/penguin.webp"
+     },
+     {
+      "id": 300,
+      "type": "gift",
+      "price": 5,
+      "name": "корона",
+      "image_url": "../../assets/market-hub/clear/gifts/crown.webp"
+     }
+    ]
+   }
+  },
+  {
+   "id": "meet:76",
+   "type": "meet",
+   "ts": 1797887499,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    51,
+    8,
+    3,
+    9
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1797835450,
+    "ended_ts": 1797887499,
+    "place": null,
+    "lat": 15.784,
+    "lon": 17.56
+   }
+  },
+  {
+   "id": "friends:77",
+   "type": "friends",
+   "ts": 1797880643,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    75,
+    76
+   ],
+   "data": {
+    "count": 1
+   }
+  },
+  {
+   "id": "meet:78",
+   "type": "meet",
+   "ts": 1797877106,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    77,
+    5
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1797872750,
+    "ended_ts": 1797877106,
+    "place": null,
+    "lat": 15.784,
+    "lon": 17.559
+   }
+  },
+  {
+   "id": "speed:79",
+   "type": "speed",
+   "ts": 1797875504,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    63
+   ],
+   "data": {
+    "max_speed_kmh": 218,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "guests:80",
+   "type": "guests",
+   "ts": 1797874662,
+   "is_new": false,
+   "priority": 10,
+   "actors": [],
+   "data": {
+    "count": 15,
+    "is_vip": true,
+    "viewers": [
+     78,
+     52,
+     27,
+     79,
+     11,
+     80,
+     56,
+     68,
+     81,
+     39
+    ]
+   }
+  },
+  {
+   "id": "meet:81",
+   "type": "meet",
+   "ts": 1797866508,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    39,
+    12
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1797846472,
+    "ended_ts": 1797866508,
+    "place": null,
+    "lat": 19.928,
+    "lon": 10.347
+   }
+  },
+  {
+   "id": "meet:82",
+   "type": "meet",
+   "ts": 1797866135,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    16,
+    21
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1797850319,
+    "ended_ts": 1797866135,
+    "place": null,
+    "lat": 21.268,
+    "lon": 53.373
+   }
+  },
+  {
+   "id": "market_new:83",
+   "type": "market_new",
+   "ts": 1797863474,
+   "is_new": false,
+   "priority": 20,
+   "actors": [],
+   "data": {
+    "count": 1,
+    "items": [
+     {
+      "id": 402,
+      "type": "tail",
+      "price": 20,
+      "name": "желе",
+      "image_url": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "checkin:84",
+   "type": "checkin",
+   "ts": 1797854653,
+   "is_new": false,
+   "priority": 9,
+   "actors": [
+    12
+   ],
+   "data": {
+    "photo_url": "../../assets/gorky-park/photos/embankment.webp",
+    "place_name": "набережная",
+    "place_emoji": "🌊"
+   }
+  },
+  {
+   "id": "friends:85",
+   "type": "friends",
+   "ts": 1797854556,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    8,
+    82,
+    83,
+    84
+   ],
+   "data": {
+    "count": 3
+   }
+  },
+  {
+   "id": "friends:86",
+   "type": "friends",
+   "ts": 1797852111,
+   "is_new": false,
+   "priority": 14,
+   "actors": [
+    45,
+    85,
+    86,
+    87,
+    88,
+    89
+   ],
+   "data": {
+    "count": 5
+   }
+  },
+  {
+   "id": "checkin:87",
+   "type": "checkin",
+   "ts": 1797839846,
+   "is_new": false,
+   "priority": 9,
+   "actors": [
+    8
+   ],
+   "data": {
+    "photo_url": "../../assets/gorky-park/photos/garage.webp",
+    "place_name": "гараж",
+    "place_emoji": "🎨"
+   }
+  },
+  {
+   "id": "speed:88",
+   "type": "speed",
+   "ts": 1797833376,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    3
+   ],
+   "data": {
+    "max_speed_kmh": 299,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "speed:89",
+   "type": "speed",
+   "ts": 1797816362,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    50
+   ],
+   "data": {
+    "max_speed_kmh": 269,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "speed:90",
+   "type": "speed",
+   "ts": 1797813460,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    71
+   ],
+   "data": {
+    "max_speed_kmh": 275,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "guests:91",
+   "type": "guests",
+   "ts": 1797796011,
+   "is_new": false,
+   "priority": 10,
+   "actors": [],
+   "data": {
+    "count": 5,
+    "is_vip": true,
+    "viewers": [
+     79,
+     6,
+     68,
+     11,
+     37
+    ]
+   }
+  },
+  {
+   "id": "meet:92",
+   "type": "meet",
+   "ts": 1797783846,
+   "is_new": false,
+   "priority": 5,
+   "actors": [
+    51,
+    40
+   ],
+   "data": {
+    "live": false,
+    "started_ts": 1797774111,
+    "ended_ts": 1797783846,
+    "place": null,
+    "lat": 15.776,
+    "lon": 17.584
+   }
+  },
+  {
+   "id": "checkin:93",
+   "type": "checkin",
+   "ts": 1797783262,
+   "is_new": false,
+   "priority": 9,
+   "actors": [
+    39
+   ],
+   "data": {
+    "photo_url": "../../assets/gorky-park/photos/krymsky-sunset.webp",
+    "place_name": "крымский мост",
+    "place_emoji": "🌉"
+   }
+  },
+  {
+   "id": "speed:94",
+   "type": "speed",
+   "ts": 1797779842,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    43
+   ],
+   "data": {
+    "max_speed_kmh": 296,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "speed:95",
+   "type": "speed",
+   "ts": 1797773066,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    9
+   ],
+   "data": {
+    "max_speed_kmh": 274,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "speed:96",
+   "type": "speed",
+   "ts": 1797767430,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    12
+   ],
+   "data": {
+    "max_speed_kmh": 243,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "checkin:97",
+   "type": "checkin",
+   "ts": 1797761374,
+   "is_new": false,
+   "priority": 9,
+   "actors": [
+    71
+   ],
+   "data": {
+    "photo_url": "../../assets/gorky-park/photos/pioneer-pond.webp",
+    "place_name": "патриаршие пруды",
+    "place_emoji": "🦆"
+   }
+  },
+  {
+   "id": "speed:98",
+   "type": "speed",
+   "ts": 1797711391,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    77
+   ],
+   "data": {
+    "max_speed_kmh": 263,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "speed:99",
+   "type": "speed",
+   "ts": 1797705562,
+   "is_new": false,
+   "priority": 2,
+   "actors": [
+    40
+   ],
+   "data": {
+    "max_speed_kmh": 260,
+    "chase": true,
+    "points": []
+   }
+  },
+  {
+   "id": "guests:100",
+   "type": "guests",
+   "ts": 1797702666,
+   "is_new": false,
+   "priority": 10,
+   "actors": [],
+   "data": {
+    "count": 4,
+    "is_vip": true,
+    "viewers": [
+     66,
+     90,
+     91,
+     11
+    ]
+   }
+  }
+ ],
+ "people": {
+  "1": {
+   "id": 1,
+   "name": "",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-2.webp"
+  },
+  "2": {
+   "id": 2,
+   "name": "тимур",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-3.webp"
+  },
+  "3": {
+   "id": 3,
+   "name": "наташка",
+   "sex": 2,
+   "avatar_url": "../../assets/people/photo-4.webp"
+  },
+  "4": {
+   "id": 4,
+   "name": "лёва",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-5.webp"
+  },
+  "5": {
+   "id": 5,
+   "name": "",
+   "sex": 2,
+   "avatar_url": "../../assets/people/masha.webp"
+  },
+  "6": {
+   "id": 6,
+   "name": "соня",
+   "sex": 2,
+   "avatar_url": "../../assets/people/alesya.webp"
+  },
+  "7": {
+   "id": 7,
+   "name": "вася",
+   "sex": 1,
+   "avatar_url": "../../assets/people/valentin.webp"
+  },
+  "8": {
+   "id": 8,
+   "name": "маша",
+   "sex": 2,
+   "avatar_url": "../../assets/people/kekova.webp"
+  },
+  "9": {
+   "id": 9,
+   "name": "валентин",
+   "sex": 1,
+   "avatar_url": "../../assets/people/kapibar.webp"
+  },
+  "10": {
+   "id": 10,
+   "name": "гоша",
+   "sex": 1,
+   "avatar_url": "../../assets/people/tarakanus.webp"
+  },
+  "11": {
+   "id": 11,
+   "name": "алеся",
+   "sex": 2,
+   "avatar_url": "../../assets/people/natashka.webp"
+  },
+  "12": {
+   "id": 12,
+   "name": "",
+   "sex": 2,
+   "avatar_url": "../../assets/people/photo-1.webp"
+  },
+  "13": {
+   "id": 13,
+   "name": "рома",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-2.webp"
+  },
+  "14": {
+   "id": 14,
+   "name": "саша",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-3.webp"
+  },
+  "15": {
+   "id": 15,
+   "name": "кира",
+   "sex": 2,
+   "avatar_url": "../../assets/people/photo-4.webp"
+  },
+  "16": {
+   "id": 16,
+   "name": "",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-5.webp"
+  },
+  "17": {
+   "id": 17,
+   "name": "аня",
+   "sex": 2,
+   "avatar_url": "../../assets/people/masha.webp"
+  },
+  "18": {
+   "id": 18,
+   "name": "лина",
+   "sex": 2,
+   "avatar_url": "../../assets/people/alesya.webp"
+  },
+  "19": {
+   "id": 19,
+   "name": "игорь",
+   "sex": 1,
+   "avatar_url": "../../assets/people/valentin.webp"
+  },
+  "20": {
+   "id": 20,
+   "name": "",
+   "sex": 0,
+   "avatar_url": "../../assets/people/kekova.webp"
+  },
+  "21": {
+   "id": 21,
+   "name": "костя",
+   "sex": 1,
+   "avatar_url": "../../assets/people/kapibar.webp"
+  },
+  "22": {
+   "id": 22,
+   "name": "миша",
+   "sex": 1,
+   "avatar_url": "../../assets/people/tarakanus.webp"
+  },
+  "23": {
+   "id": 23,
+   "name": "",
+   "sex": 2,
+   "avatar_url": "../../assets/people/natashka.webp"
+  },
+  "24": {
+   "id": 24,
+   "name": "вера",
+   "sex": 2,
+   "avatar_url": "../../assets/people/photo-1.webp"
+  },
+  "25": {
+   "id": 25,
+   "name": "дима",
+   "sex": 0,
+   "avatar_url": null
+  },
+  "26": {
+   "id": 26,
+   "name": "паша",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-3.webp"
+  },
+  "27": {
+   "id": 27,
+   "name": "полина",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-4.webp"
+  },
+  "28": {
+   "id": 28,
+   "name": "тимур",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-5.webp"
+  },
+  "29": {
+   "id": 29,
+   "name": "катя",
+   "sex": 2,
+   "avatar_url": "../../assets/people/masha.webp"
+  },
+  "30": {
+   "id": 30,
+   "name": "даша",
+   "sex": 2,
+   "avatar_url": "../../assets/people/alesya.webp"
+  },
+  "31": {
+   "id": 31,
+   "name": "лёва",
+   "sex": 0,
+   "avatar_url": null
+  },
+  "32": {
+   "id": 32,
+   "name": "юля",
+   "sex": 0,
+   "avatar_url": "../../assets/people/kekova.webp"
+  },
+  "33": {
+   "id": 33,
+   "name": "вася",
+   "sex": 0,
+   "avatar_url": "../../assets/people/kapibar.webp"
+  },
+  "34": {
+   "id": 34,
+   "name": "",
+   "sex": 0,
+   "avatar_url": "../../assets/people/tarakanus.webp"
+  },
+  "35": {
+   "id": 35,
+   "name": "наташка",
+   "sex": 0,
+   "avatar_url": "../../assets/people/natashka.webp"
+  },
+  "36": {
+   "id": 36,
+   "name": "соня",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-1.webp"
+  },
+  "37": {
+   "id": 37,
+   "name": "валентин",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-2.webp"
+  },
+  "38": {
+   "id": 38,
+   "name": "гоша",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-3.webp"
+  },
+  "39": {
+   "id": 39,
+   "name": "маша",
+   "sex": 2,
+   "avatar_url": "../../assets/people/photo-4.webp"
+  },
+  "40": {
+   "id": 40,
+   "name": "рома",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-5.webp"
+  },
+  "41": {
+   "id": 41,
+   "name": "алеся",
+   "sex": 2,
+   "avatar_url": "../../assets/people/masha.webp"
+  },
+  "42": {
+   "id": 42,
+   "name": "кира",
+   "sex": 0,
+   "avatar_url": "../../assets/people/alesya.webp"
+  },
+  "43": {
+   "id": 43,
+   "name": "",
+   "sex": 1,
+   "avatar_url": "../../assets/people/valentin.webp"
+  },
+  "44": {
+   "id": 44,
+   "name": "",
+   "sex": 2,
+   "avatar_url": "../../assets/people/kekova.webp"
+  },
+  "45": {
+   "id": 45,
+   "name": "",
+   "sex": 0,
+   "avatar_url": "../../assets/people/kapibar.webp"
+  },
+  "46": {
+   "id": 46,
+   "name": "",
+   "sex": 1,
+   "avatar_url": "../../assets/people/tarakanus.webp"
+  },
+  "47": {
+   "id": 47,
+   "name": "",
+   "sex": 2,
+   "avatar_url": "../../assets/people/natashka.webp"
+  },
+  "48": {
+   "id": 48,
+   "name": "аня",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-1.webp"
+  },
+  "49": {
+   "id": 49,
+   "name": "",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-2.webp"
+  },
+  "50": {
+   "id": 50,
+   "name": "саша",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-3.webp"
+  },
+  "51": {
+   "id": 51,
+   "name": "лина",
+   "sex": 2,
+   "avatar_url": "../../assets/people/photo-4.webp"
+  },
+  "52": {
+   "id": 52,
+   "name": "игорь",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-5.webp"
+  },
+  "53": {
+   "id": 53,
+   "name": "вера",
+   "sex": 2,
+   "avatar_url": "../../assets/people/masha.webp"
+  },
+  "54": {
+   "id": 54,
+   "name": "полина",
+   "sex": 2,
+   "avatar_url": "../../assets/people/alesya.webp"
+  },
+  "55": {
+   "id": 55,
+   "name": "костя",
+   "sex": 1,
+   "avatar_url": "../../assets/people/valentin.webp"
+  },
+  "56": {
+   "id": 56,
+   "name": "",
+   "sex": 2,
+   "avatar_url": "../../assets/people/kekova.webp"
+  },
+  "57": {
+   "id": 57,
+   "name": "миша",
+   "sex": 1,
+   "avatar_url": "../../assets/people/kapibar.webp"
+  },
+  "58": {
+   "id": 58,
+   "name": "дима",
+   "sex": 1,
+   "avatar_url": "../../assets/people/tarakanus.webp"
+  },
+  "59": {
+   "id": 59,
+   "name": "катя",
+   "sex": 0,
+   "avatar_url": null
+  },
+  "60": {
+   "id": 60,
+   "name": "",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-1.webp"
+  },
+  "61": {
+   "id": 61,
+   "name": "паша",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-2.webp"
+  },
+  "62": {
+   "id": 62,
+   "name": "тимур",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-3.webp"
+  },
+  "63": {
+   "id": 63,
+   "name": "даша",
+   "sex": 2,
+   "avatar_url": "../../assets/people/photo-4.webp"
+  },
+  "64": {
+   "id": 64,
+   "name": "лёва",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-5.webp"
+  },
+  "65": {
+   "id": 65,
+   "name": "юля",
+   "sex": 2,
+   "avatar_url": "../../assets/people/masha.webp"
+  },
+  "66": {
+   "id": 66,
+   "name": "наташка",
+   "sex": 2,
+   "avatar_url": null
+  },
+  "67": {
+   "id": 67,
+   "name": "вася",
+   "sex": 1,
+   "avatar_url": "../../assets/people/valentin.webp"
+  },
+  "68": {
+   "id": 68,
+   "name": "соня",
+   "sex": 0,
+   "avatar_url": "../../assets/people/kekova.webp"
+  },
+  "69": {
+   "id": 69,
+   "name": "валентин",
+   "sex": 0,
+   "avatar_url": "../../assets/people/kapibar.webp"
+  },
+  "70": {
+   "id": 70,
+   "name": "гоша",
+   "sex": 0,
+   "avatar_url": "../../assets/people/tarakanus.webp"
+  },
+  "71": {
+   "id": 71,
+   "name": "",
+   "sex": 0,
+   "avatar_url": "../../assets/people/natashka.webp"
+  },
+  "72": {
+   "id": 72,
+   "name": "",
+   "sex": 2,
+   "avatar_url": "../../assets/people/photo-1.webp"
+  },
+  "73": {
+   "id": 73,
+   "name": "рома",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-2.webp"
+  },
+  "74": {
+   "id": 74,
+   "name": "",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-3.webp"
+  },
+  "75": {
+   "id": 75,
+   "name": "маша",
+   "sex": 2,
+   "avatar_url": "../../assets/people/photo-4.webp"
+  },
+  "76": {
+   "id": 76,
+   "name": "саша",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-5.webp"
+  },
+  "77": {
+   "id": 77,
+   "name": "алеся",
+   "sex": 2,
+   "avatar_url": "../../assets/people/masha.webp"
+  },
+  "78": {
+   "id": 78,
+   "name": "кира",
+   "sex": 2,
+   "avatar_url": "../../assets/people/alesya.webp"
+  },
+  "79": {
+   "id": 79,
+   "name": "игорь",
+   "sex": 0,
+   "avatar_url": "../../assets/people/valentin.webp"
+  },
+  "80": {
+   "id": 80,
+   "name": "",
+   "sex": 2,
+   "avatar_url": "../../assets/people/kekova.webp"
+  },
+  "81": {
+   "id": 81,
+   "name": "",
+   "sex": 1,
+   "avatar_url": "../../assets/people/kapibar.webp"
+  },
+  "82": {
+   "id": 82,
+   "name": "костя",
+   "sex": 1,
+   "avatar_url": "../../assets/people/tarakanus.webp"
+  },
+  "83": {
+   "id": 83,
+   "name": "аня",
+   "sex": 2,
+   "avatar_url": "../../assets/people/natashka.webp"
+  },
+  "84": {
+   "id": 84,
+   "name": "",
+   "sex": 2,
+   "avatar_url": null
+  },
+  "85": {
+   "id": 85,
+   "name": "миша",
+   "sex": 1,
+   "avatar_url": "../../assets/people/photo-2.webp"
+  },
+  "86": {
+   "id": 86,
+   "name": "дима",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-3.webp"
+  },
+  "87": {
+   "id": 87,
+   "name": "лина",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-4.webp"
+  },
+  "88": {
+   "id": 88,
+   "name": "паша",
+   "sex": 0,
+   "avatar_url": "../../assets/people/photo-5.webp"
+  },
+  "89": {
+   "id": 89,
+   "name": "вера",
+   "sex": 2,
+   "avatar_url": "../../assets/people/masha.webp"
+  },
+  "90": {
+   "id": 90,
+   "name": "",
+   "sex": 2,
+   "avatar_url": "../../assets/people/alesya.webp"
+  },
+  "91": {
+   "id": 91,
+   "name": "",
+   "sex": 1,
+   "avatar_url": "../../assets/people/valentin.webp"
+  }
+ },
+ "seen_ts": 1798131936,
+ "new_count": 7,
+ "next_cursor": null
+}
