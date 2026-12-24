@@ -36,8 +36,12 @@
           <img class="status-bar__icons" src="../../assets/system/status-icons.png" alt="">
         </div>
         <section class="screen screen--push feed feed--mag is-open" id="screen-feed" aria-label="лента">
-          <header class="feed__head" id="feed-head">
-            <h2 class="screen-title">лента</h2>
+          <header class="feed__head real-head" id="feed-head">
+            <h2 class="visually-hidden">лента</h2>
+            <span class="real-head__glass" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="real-head__veil"></i></span>
+            <img class="real-head__logo" src="../../assets/brand/logo.png" alt="blink">
+            <span class="real-head__gap"></span>
+            <button class="icon-button icon-button--header pressable real-head__close" type="button" aria-label="закрыть ленту"><i class="icon icon--close"></i></button>
           </header>
           <div class="screen__scroll feed__scroll" id="scroll">
             <div class="feed__list" id="list"></div>

@@ -1146,7 +1146,7 @@
 @media (prefers-reduced-motion: reduce) {
   .real-guests__eyes { animation: none !important; }
 }
-/* заголовок покупки: ник целиком, перенос строкой, а не «egorusch…» */
+/* заголовок покупки: ник целиком, перенос строкой, а не «длинный…» */
 .real-buy__title .real-nick { display: inline; max-width: none; }
 
 /* ── Раунд 21, правки по скринам ──────────────────────────────────────────────────────────── */
@@ -1176,6 +1176,9 @@
 .real-sg__mutual { display: inline-flex; align-items: center; gap: var(--space-6); white-space: nowrap; font: var(--type-compact); color: var(--color-text-muted); }
 .real-sg__faces { display: inline-flex; padding-left: 4.5px; }
 .real-sg__mface { width: 18px; height: 18px; margin-left: -4.5px; border-width: 1px; border-color: var(--color-bg); border-radius: var(--radius-squircle); }
+/* последняя карточка карусели – «посмотреть всех», как на экране друзей (friends.css .suggestion__card--all):
+   глаза 64 и подпись по центру; кнопка, поэтому сбрасываем рамку и цвет */
+.real-sg__all { justify-content: center; gap: var(--space-10); border: 0; color: var(--color-text); }
 
 /* поездка: фото человека крупно (104, наклон) и ник белой плашкой под ним; заголовок – город */
 .real-trip__who { position: absolute; left: 70%; bottom: 52px; z-index: 2; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
@@ -1187,7 +1190,7 @@
 .feed--motion .is-in .real-trip__who { animation: feed-pop-in 0.45s var(--ease-spring) 0.2s both; }
 
 /* обводка у маленьких лиц и пинов тоньше: 3 pt на 28–36 съедает фото */
-#screen-feed .pin--36 { --pin-avatar-bottom: 2.4px; }
+.feed .pin--36 { --pin-avatar-bottom: 2.4px; }
 .real-tile__face, .real-shot__face, .real-stack__face, .real-corner, .real-chat__face, .real-note__face, .real-solo__face { border-width: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .real-trip__who { animation: none !important; }
@@ -1202,3 +1205,325 @@
 /* в плитке снимок стиля – квадрат с полями, лица на его углу, цена под ним; высота как у пакета соседней плитки */
 .real-tile__cell.real-cell--map { justify-content: center; padding: 0 var(--space-12); }
 .real-tile__cell.real-cell--map .real-cell__art { transform: rotate(-3deg); }
+/* поездка с моделью города: фото не закрывает достопримечательность – стоит у её подножия слева, меньше */
+.real-trip__who:not(.real-trip__who--far) { left: 47%; bottom: 30px; }
+.real-trip__who:not(.real-trip__who--far) .real-trip__face { width: 80px; height: 80px; border-width: 3px; }
+
+/* ── Раунд 24 ─────────────────────────────────────────────────────────────────────────────── */
+/* чекин: время над именем, мельче места и всегда серое – непросмотренное его не красит */
+.real-shot__time { font: var(--type-compact); color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.real-shot--one .real-shot__time { font: var(--type-caption); }
+.real-shot__place--sub { opacity: 0.8; }
+
+/* лицо-кнопка: наклон в transform, нажатие – отдельным scale, чтобы наклон не сбрасывался */
+.real-tap { padding: 0; cursor: pointer; transition: scale var(--duration-press) ease; }
+.real-tap:active { scale: 0.94; }
+.real-love__more.real-tap { border: 0; }
+@media (hover: hover) { .real-tap:hover { filter: brightness(1.08); } }
+
+/* товар без подложки-упаковки; свечение – копия стикера со слабым размытием, только у стикеров */
+.real-cell { background: none; overflow: visible; }
+/* копия стоит там же, где стикер, и чуть крупнее – размытый край выходит из-под него ореолом */
+.real-cell__glow { inset: 5% 10% 15%; }   /* прозрачность – 0.85 из базового правила выше */
+.real-cell__glow img { width: auto; max-width: 100%; max-height: 100%; object-fit: contain; transform: scale(1.14) translateY(4%); filter: blur(10px) saturate(1.8) brightness(1.15); }
+.real-tile__glow { inset: calc(36% - 38px) auto auto calc(50% - 38px); width: 76px; height: 76px; }
+.real-tile__glow img { width: 76px; }
+
+/* число, которое досчитывает: место под конечное число цифр, единица после него стоит на месте */
+.real-num { display: inline-block; min-width: calc(var(--digits) * 1ch); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* день рождения: подпись и имя ближе */
+.real-bday__text .mag__caps { line-height: 1; }
+.real-bday__name { margin-top: 0; }
+
+/* VIP: логотип ниже, под фото, а не на нём */
+.real-vip .real-buy__art { height: 262px; }
+.real-vip__stage { height: 262px; }
+.real-vip__logo { top: 186px; }
+.real-gift__title { white-space: normal; }
+.real-gift__title .real-line { display: block; }
+.real-map__card--visit .real-map__text { right: var(--space-20); }   /* пины подняты вверх – двум строкам вся ширина */
+
+/* поездка без модели: справа над фото пусто – длинному заголовку («в город лос-анджелес») отдаём ширину карточки */
+.real-trip--far .real-trip__title--long { max-width: none; }
+
+
+/* поездка без модели: справа над фото пусто – заголовок любой длины на всю ширину («рустам посетил» / «город городищи» не режем) */
+.real-trip--far .real-trip__title { max-width: none; }
+
+/* разгон: сцена – своя группа слоёв, число и имя всегда над пином; машина проезжает под цифрами, а не по ним */
+.real-ride .feed-ride,
+.real-tile--ride .feed-ride { isolation: isolate; z-index: 0; }
+.real-ride__over,
+.real-tile__ride { z-index: 3; }
+
+/* разгон полкой: камера держит машину в центре сцены – сдвигаем сцену вправо, размер и масштаб те же.
+   Машина встаёт на ~78 % ширины, правее числа и «км/ч»; левый край и так уходит в фон маской */
+.real-tile--w { overflow: hidden; }
+.real-tile--w .feed-ride { transform: translateX(28%); }
+.real-tile--w .feed-ride {
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 40%);
+          mask: linear-gradient(90deg, transparent 0, #000 40%);
+}
+/* время – слева над числом: справа сверху теперь едет пин */
+.real-tile--w .real-tile__when { left: var(--space-20); right: auto; }
+
+/* раунд 26: заголовки дней прямые; крестик – иконка 18 в цвет рамки кнопки, кнопка 46 та же */
+.feed:has(.real-head) .mag-day { transform: none; }
+.real-head__close .icon { --icon-size: 18px; }
+
+/* ── Шапка ленты (раунды 26–27, решение ui-designer): логотип слева, крестик справа, под ними стекло,
+   которое растворяется вниз прогрессивным размытием. Лента уходит под шапку и красит её своим цветом.
+   В покое стекла нет (иначе размоет первый заголовок дня) – проявляется с первым пикселем прокрутки.
+   Координаты масок – от верха шапки: H = safe-top + 54 (низ шапки), стекло заходит на 56 ниже */
+.feed:has(.real-head) { --feed-head-h: calc(var(--safe-top) + 54px); }   /* 4 + кнопка 46 + 4 */
+
+.real-head {
+  --real-glass-tail: 56px;                 /* на сколько стекло заходит под шапку – длинный мягкий край */
+  padding: calc(var(--safe-top) + var(--space-4)) var(--gutter) var(--space-4);
+  background: none;
+  border-bottom: 0;
+}
+
+.real-head > :not(.real-head__glass) { position: relative; z-index: 1; }
+.real-head__gap { flex: 1; }
+
+.real-head {
+  --real-glass-t: calc(var(--feed-head-h) + var(--real-glass-tail));   /* низ стекла */
+  --real-glass-reach: 64px;                                            /* сколько размытие видит ниже стекла */
+}
+
+.real-head__glass {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--real-glass-t);
+  pointer-events: none;
+}
+
+/* прозрачность – у каждого слоя, не у группы: прозрачная группа отрезала бы слоям фон под ними.
+   Слой выше стекла на --real-glass-reach и обрезан маской (приём Джоша Комо): размытие видит, что лежит
+   под нижним краем, и край не становится резким там, где под ним меняется картинка */
+.real-head__glass > i {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--real-glass-t) + var(--real-glass-reach));
+  opacity: 0;
+  transition: opacity var(--duration-screen) var(--ease-emphasized);
+}
+
+.real-head.is-stuck .real-head__glass > i { opacity: 1; }
+
+/* прогрессивное размытие: шесть слоёв, радиус удваивается (1.5 → 48). Каждый слой виден в своей полосе –
+   нарастает на 1/7 высоты стекла, держится 1/7 и гаснет на 1/7; соседние полосы перекрываются,
+   поэтому в любой точке работают два-три соседних радиуса и ступенек между слоями нет. Насыщенность –
+   только у трёх сильных слоёв, она перемножается там, где слои перекрываются */
+
+.real-head__glass > i:nth-child(1) {
+  -webkit-backdrop-filter: blur(1.5px);
+          backdrop-filter: blur(1.5px);
+  -webkit-mask: linear-gradient(180deg, transparent calc(var(--real-glass-t) * 0.5714), #000 calc(var(--real-glass-t) * 0.7143), #000 calc(var(--real-glass-t) * 0.8571), transparent var(--real-glass-t));
+          mask: linear-gradient(180deg, transparent calc(var(--real-glass-t) * 0.5714), #000 calc(var(--real-glass-t) * 0.7143), #000 calc(var(--real-glass-t) * 0.8571), transparent var(--real-glass-t));
+}
+
+.real-head__glass > i:nth-child(2) {
+  -webkit-backdrop-filter: blur(3px);
+          backdrop-filter: blur(3px);
+  -webkit-mask: linear-gradient(180deg, transparent calc(var(--real-glass-t) * 0.4286), #000 calc(var(--real-glass-t) * 0.5714), #000 calc(var(--real-glass-t) * 0.7143), transparent calc(var(--real-glass-t) * 0.8571));
+          mask: linear-gradient(180deg, transparent calc(var(--real-glass-t) * 0.4286), #000 calc(var(--real-glass-t) * 0.5714), #000 calc(var(--real-glass-t) * 0.7143), transparent calc(var(--real-glass-t) * 0.8571));
+}
+
+.real-head__glass > i:nth-child(3) {
+  -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+  -webkit-mask: linear-gradient(180deg, transparent calc(var(--real-glass-t) * 0.2857), #000 calc(var(--real-glass-t) * 0.4286), #000 calc(var(--real-glass-t) * 0.5714), transparent calc(var(--real-glass-t) * 0.7143));
+          mask: linear-gradient(180deg, transparent calc(var(--real-glass-t) * 0.2857), #000 calc(var(--real-glass-t) * 0.4286), #000 calc(var(--real-glass-t) * 0.5714), transparent calc(var(--real-glass-t) * 0.7143));
+}
+
+.real-head__glass > i:nth-child(4) {
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+          backdrop-filter: blur(12px) saturate(130%);
+  -webkit-mask: linear-gradient(180deg, transparent calc(var(--real-glass-t) * 0.1429), #000 calc(var(--real-glass-t) * 0.2857), #000 calc(var(--real-glass-t) * 0.4286), transparent calc(var(--real-glass-t) * 0.5714));
+          mask: linear-gradient(180deg, transparent calc(var(--real-glass-t) * 0.1429), #000 calc(var(--real-glass-t) * 0.2857), #000 calc(var(--real-glass-t) * 0.4286), transparent calc(var(--real-glass-t) * 0.5714));
+}
+
+.real-head__glass > i:nth-child(5) {
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+          backdrop-filter: blur(24px) saturate(150%);
+  -webkit-mask: linear-gradient(180deg, #000 calc(var(--real-glass-t) * 0.1429), #000 calc(var(--real-glass-t) * 0.2857), transparent calc(var(--real-glass-t) * 0.4286));
+          mask: linear-gradient(180deg, #000 calc(var(--real-glass-t) * 0.1429), #000 calc(var(--real-glass-t) * 0.2857), transparent calc(var(--real-glass-t) * 0.4286));
+}
+
+.real-head__glass > i:nth-child(6) {
+  -webkit-backdrop-filter: blur(48px) saturate(170%) brightness(1.06);
+          backdrop-filter: blur(48px) saturate(170%) brightness(1.06);
+  -webkit-mask: linear-gradient(180deg, #000 0px, #000 calc(var(--real-glass-t) * 0.1429), transparent calc(var(--real-glass-t) * 0.2857));
+          mask: linear-gradient(180deg, #000 0px, #000 calc(var(--real-glass-t) * 0.1429), transparent calc(var(--real-glass-t) * 0.2857));
+}
+
+/* тёмная вуаль поверх стекла: легче, чем у таб-бара, чтобы цвет ленты светился; спадает по плавной кривой */
+.real-head__glass > .real-head__veil {
+  height: var(--real-glass-t);
+  background: var(--color-bg);
+  -webkit-mask: linear-gradient(180deg, rgba(0, 0, 0, 0.82) var(--safe-top), rgba(0, 0, 0, 0.6) calc(var(--feed-head-h) - 24px), rgba(0, 0, 0, 0.44) var(--feed-head-h), rgba(0, 0, 0, 0.26) calc(var(--feed-head-h) + 16px), rgba(0, 0, 0, 0.11) calc(var(--feed-head-h) + 34px), rgba(0, 0, 0, 0.03) calc(var(--feed-head-h) + 48px), transparent calc(var(--feed-head-h) + var(--real-glass-tail)));
+          mask: linear-gradient(180deg, rgba(0, 0, 0, 0.82) var(--safe-top), rgba(0, 0, 0, 0.6) calc(var(--feed-head-h) - 24px), rgba(0, 0, 0, 0.44) var(--feed-head-h), rgba(0, 0, 0, 0.26) calc(var(--feed-head-h) + 16px), rgba(0, 0, 0, 0.11) calc(var(--feed-head-h) + 34px), rgba(0, 0, 0, 0.03) calc(var(--feed-head-h) + 48px), transparent calc(var(--feed-head-h) + var(--real-glass-tail)));
+}
+
+/* без размытия (браузер не умеет или просили меньше прозрачности) – чёрный край той же длины */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .real-head__glass > i:not(.real-head__veil) { display: none; }
+  .real-head__glass > .real-head__veil { -webkit-mask: linear-gradient(180deg, #000 var(--feed-head-h), transparent var(--real-glass-t)); mask: linear-gradient(180deg, #000 var(--feed-head-h), transparent var(--real-glass-t)); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .real-head__glass > i:not(.real-head__veil) { display: none; }
+  .real-head__glass > .real-head__veil { -webkit-mask: linear-gradient(180deg, #000 var(--feed-head-h), transparent var(--real-glass-t)); mask: linear-gradient(180deg, #000 var(--feed-head-h), transparent var(--real-glass-t)); }
+}
+
+/* логотип: звезда + BLINK, высота 26 – центр на одной линии с крестиком */
+.real-head__logo { flex-shrink: 0; width: auto; height: 26px; }
+
+/* крестик: иконка 18 в цвет рамки, кнопка с заливкой – на стекле рамка не пропадает */
+.real-head__close { color: var(--color-header-button-border); background: var(--color-bg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .real-head__glass > i { transition: none; }
+}
+
+/* ── Раунды 28–29: blink news и новинки маркета ──────────────────────────────────────────────── */
+/* blink news (раунд 32): шапка – аватар 40 скруглённым квадратом r14 без рамки, через 10 имя 15/20, галочка канала 16
+   и серое время; пост под шапкой во всю ширину ленты (358 на 390): текст 17/20, превью r18, кнопка «читать» на месте реакций */
+.real-news { align-items: flex-start; padding: 0 var(--gutter); text-align: left; }
+.real-news__post { --press-scale: var(--press-scale-row); display: flex; flex-direction: column; width: 100%; color: var(--color-text); text-align: left; }
+.real-news__head { display: flex; align-items: center; gap: var(--space-6); min-width: 0; max-width: 100%; margin-bottom: var(--space-10); }
+.real-news__face { flex: none; width: 40px; height: 40px; margin-right: var(--space-4); border: 0; border-radius: var(--radius-14); }
+.real-news__name { min-width: 0; overflow: hidden; font: var(--type-friend-name); white-space: nowrap; text-overflow: ellipsis; }
+.real-news__verified { --icon-size: 16px; flex-shrink: 0; color: var(--color-text-muted); }
+.real-news__time { flex-shrink: 0; font: var(--type-distance); color: var(--color-text-muted); }
+/* многоточие – у самого текста: до 8 строк */
+.real-news__text { display: -webkit-box; overflow: hidden; font: var(--type-bio); white-space: pre-line; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 8; }
+.real-news__media { display: block; width: 100%; margin-top: var(--space-12); aspect-ratio: var(--ar); object-fit: cover; border-radius: var(--radius-18); background: var(--color-surface-raised); }
+.real-news__media.is-broken { display: none; }
+.real-news__act { margin-top: var(--space-12); }
+.real-news__act.mag-act { --press-scale: var(--press-scale-button); }
+.feed--motion .is-in .real-news__post { animation: feed-rise var(--duration-screen) var(--ease-emphasized) both; }
+.feed--motion .is-in .real-news__face { animation: feed-pop-in 0.45s var(--ease-spring) 0.06s both; }
+.feed--motion .is-in .real-news__act { animation: feed-rise var(--duration-screen) var(--ease-emphasized) 0.1s both; }
+
+/* новинки маркета: один товар – витрина без цены; несколько – стопка 2–5 веером (ячейки внахлёст, середина выше всех) */
+.real-mnew__stack { height: 220px; }
+/* один товар: цены нет – место под ней не держим, ячейка 212 × 220 вплотную к заголовку */
+.real-mnew .real-buy__art:not(.real-mnew__stack) { height: 236px; }
+.real-mnew .real-show__cell { height: 220px; }
+.real-mnew .real-show__cell .real-cell__item { inset: 4%; }
+.real-mnew__card {
+  --size: 130px;
+  --step: 56px;
+  position: absolute;
+  left: calc(50% - var(--size) / 2 + var(--d) * var(--step));
+  top: calc(16px + max(var(--d), var(--d) * -1) * 10px);
+  z-index: var(--z);
+  width: var(--size);
+  height: var(--size);
+  transform: rotate(calc(var(--d) * 7deg));
+}
+.real-mnew__stack--2 .real-mnew__card { --size: 170px; --step: 60px; }
+.real-mnew__stack--3 .real-mnew__card { --size: 150px; --step: 90px; }
+.real-mnew__stack--4 .real-mnew__card { --size: 130px; --step: 70px; }
+.real-mnew__cell { width: 100%; height: 100%; }
+.real-mnew__cell .real-cell__item { inset: 4%; }
+.real-mnew__cell.real-cell--map .real-cell__art { border-width: 2px; border-radius: var(--radius-20); }
+.feed--motion .is-in .real-mnew__card { animation: feed-pop-in 0.45s var(--ease-spring) calc(0.1s + var(--i) * 0.06s) both; }
+@media (prefers-reduced-motion: reduce) {
+  .real-news__post, .real-news__face, .real-news__act, .real-mnew__card { animation: none !important; }
+}
+
+/* ── Раунд 33 (решение ui-designer): дни без фото собираются в сетку – дружба, серия, встреча и поездка плитками ── */
+/* новые шаблоны: четвёрка малых и «крыша» – полка над двумя малыми; зеркало – полка уходит вниз, у четвёрки меняются колонки */
+.real-grid--quad { grid-template-areas: "a b" "c d"; }
+.real-grid--quad.real-grid--flip { grid-template-areas: "b a" "d c"; }
+.real-grid--roof { grid-template-areas: "w w" "a b"; }
+.real-grid--roof.real-grid--flip { grid-template-areas: "a b" "w w"; }
+
+/* мозаика: соседние сетки срастаются – между ними зазор сетки, а не 48 между блоками */
+.feed--mag .feed__list > .real-grid--join { margin-top: var(--real-grid-gap); }
+
+/* фон семьи у каждой плитки (раунд 34): дружба – gradients/92, поездка – gradients/11, как у крупных карточек.
+   Соседние плитки отражены, чтобы четвёрка пар не была одинаковой стеной */
+.real-tile--pal,
+.real-tile--series.real-tile--s { background: var(--color-bg); }
+.real-tile--pal::before,
+.real-tile--series.real-tile--s::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../../../assets/gradients/92.webp") 0 0 / cover no-repeat;   /* яркое – слева сверху, под лицами */
+}
+.real-grid > :nth-child(even):is(.real-tile--pal, .real-tile--series.real-tile--s)::before { transform: scale(-1, 1); }
+.real-tile--trip.real-tile--s { background: var(--color-bg) url("../../../assets/gradients/11.webp") 50% 100% / cover no-repeat; }
+/* на градиенте вторичный серый не читается – фраза белым, имя жирнее */
+:is(.real-tile--pal, .real-tile--series.real-tile--s, .real-tile--trip.real-tile--s) .real-tile__say { color: var(--color-text); }
+
+/* пара S: лица 56 внахлёст слева сверху (второе на 40 правее и на 6 ниже), наклон −5° и +5° */
+.real-tile__duo { position: absolute; top: var(--space-12); width: 56px; height: 56px; }
+.real-tile__duo--a { left: var(--space-12); transform: rotate(-5deg); }
+.real-tile__duo--b { left: calc(var(--space-12) + 40px); top: calc(var(--space-12) + var(--space-6)); z-index: 1; transform: rotate(5deg); }
+
+/* серия: герой и ряд новых друзей внахлёст, «+N» – белый сквиркл */
+.real-tile__row { position: absolute; left: var(--space-12); top: var(--space-12); z-index: 2; display: flex; align-items: flex-start; }
+.real-tile__row--w { left: auto; right: var(--space-16); top: var(--space-14); }
+.real-tile__lead { position: relative; z-index: 1; width: 56px; height: 56px; transform: rotate(-5deg); }
+.real-tile__row--w .real-tile__lead { width: 72px; height: 72px; }
+.real-tile__minis,
+.real-tile__mids { display: flex; align-items: center; margin-left: calc(-1 * var(--space-10)); border: 0; background: none; }
+.real-tile__minis { margin-top: var(--space-20); }
+.real-tile__mids { margin-top: var(--space-10); }
+.real-tile__mini { width: 36px; height: 36px; border-width: 2px; }
+.real-tile__mid { width: 52px; height: 52px; }
+.real-tile__minis > * + *,
+.real-tile__mids > * + * { margin-left: calc(-1 * var(--space-10)); }
+.real-tile__mini.real-tile__more { width: 36px; height: 36px; font: var(--type-button-compact); }
+.real-tile__mid.real-tile__more { width: 52px; height: 52px; font: var(--type-banner-title); border: 0; }
+.real-tile__minis--t { position: absolute; left: var(--space-20); top: 124px; margin: 0; }        /* под лицом 88 героя */
+.real-tile--series.real-tile--w .real-tile__text { right: 50%; }
+
+/* встреча плиткой: та же ночная карта, пины 36 и 20; в S – два пина и «+N» */
+.real-tile--meet .real-shot__text { z-index: 3; }
+.real-tile--meet .mag__caps { color: var(--color-text); opacity: 0.7; }
+.real-tile__title { max-width: 100%; font: var(--type-banner-title); color: var(--color-text); }
+.real-tile__more--map { position: absolute; left: calc(62% + var(--space-24)); top: calc(42% - var(--space-24)); z-index: 3; width: 28px; height: 28px; font: var(--type-button-compact); }
+.real-tile--meet.real-tile--w .real-shot__text { left: var(--space-20); right: 34%; bottom: var(--space-16); }   /* пины слева внизу не стоят: тексту – две трети полки */
+
+/* поездка T: gradients/11, заголовок сверху, фото 88 справа, число внизу; S – лицо 32 и «1421 км» на месте цены */
+.real-tile--trip.real-tile--t { background: var(--color-bg) url("../../../assets/gradients/11.webp") center / cover no-repeat; }
+.real-tile__text--top { position: absolute; top: var(--space-14); bottom: auto; z-index: 2; }
+/* «рустам посетил» – одна строка; город – до двух строк, длинное слово не рвём, многоточие в конце */
+.real-tile__text--top .real-line { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.real-tile__text--top .real-line + .real-line { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.real-tile__traveler { position: absolute; right: var(--space-16); top: 96px; z-index: 1; width: 88px; height: 88px; transform: rotate(5deg); }
+.real-tile__speed--km { flex-wrap: wrap; row-gap: 0; }
+.real-tile__km small { font: inherit; font-size: 0.75em; }
+.real-tile__km { -webkit-text-stroke: 0; }
+
+.feed--motion .is-in :is(.real-tile__duo, .real-tile__lead, .real-tile__traveler) { animation: feed-pop-in 0.45s var(--ease-spring) 0.3s both; }
+.feed--motion .is-in .real-tile__duo--b { animation-delay: 0.4s; }
+@media (prefers-reduced-motion: reduce) {
+  .real-tile__duo, .real-tile__lead, .real-tile__traveler { animation: none !important; }
+}
+/* в колонке 175 «маша посетила» 18-м кеглем не влезает – заголовок поездки T на ступень мельче, как имя друга */
+.real-tile--trip .real-tile__title { font: var(--type-friend-name); }
+
+/* ── Раунд 35: правки по пяти лентам ─────────────────────────────────── */
+/* текст на карте всегда белый, и в «новом» тоже */
+.real-grid .real-tile--map .mag__caps.mag__caps--new,
+.real-grid .real-tile--ride .mag__caps.mag__caps--new,
+.mag-block.real-race .mag__caps.mag__caps--new,
+.mag-block.real-meet .mag__caps.mag__caps--new { color: var(--color-text); }
+/* серия полкой: лица стоят над текстом, поэтому заголовку – вся ширина */
+.real-tile--series.real-tile--w .real-tile__text { right: var(--space-16); }
+/* серия в малой плитке: имя и число – каждое своей строкой, число не рвётся */
+.real-tile__say--two .real-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.real-tile__say--two .real-line:last-child { white-space: normal; }       /* «добавила» / «3 новых друга», если не влезло */
+/* «лёва у него в гостях»: длинный ник сокращается, хвост фразы виден всегда */
+.real-line--keep { display: flex; }
+.real-line--keep > * { flex-shrink: 0; white-space: nowrap; }
+.real-line--keep > .real-line__nick { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

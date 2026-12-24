@@ -127,6 +127,7 @@
   --type-map-chip: 500 13px/16px var(--font-text);          /* „345 шагов · 9 место“ */
   --type-map-chip-strong: 600 13px/16px var(--font-text);   /* плашка со временем трансляции: тот же кегль, что у шагов, потолще */
   --type-pin-title: 700 15px/1 var(--font-ui);              /* имя над пином того, кто делится (pin/other_pin_sharing.png), fit-font */
+  --type-pin-status: 700 13px/16px var(--font-ui);         /* статус друга у пина: «видели здесь 8 ч назад» (features/gps-jam) */
   --type-map-button: 500 15px/20px var(--font-text);        /* „мой мир“ */
   --type-caption: 600 15px/18px var(--font-text);           /* „сегодня“, локация над композером */
   --type-counter: 600 16px/1 var(--font-ui);                /* число в звезде-счётчике: прямой Montserrat, повёрнут вместе со звездой */
@@ -151,6 +152,7 @@
   --type-comment: 500 17px/22px var(--font-text);           /* текст коммента и плейсхолдер */
   --type-item-price: 700 28px/34px var(--font-ui);          /* цена над кнопками на экране товара маркета */
   --type-pack-hero: 800 40px/44px var(--font-ui);           /* «1 000» в крупной карточке лучшего пакета монет, трекинг −0.02em */
+  --type-pack-number: italic 800 28px/32px var(--font-ui);   /* число монет в строке пакета на экране «купить блинкоины» (макет пользователя: «10», «1 000» курсивом) */
   --type-item-rub: 600 17px/22px var(--font-ui);            /* «≈ 15 000 ₽» рядом с ценой на экране товара */
   --type-item-text: 500 15px/20px var(--font-text);         /* описание предмета в шторке маркета (market/unlimited_sticker.png) */
   --type-season-title: 800 38px/40px var(--font-ui);        /* заголовок сезонного баннера маркета („хэллоуин“), трекинг −0.03em */
@@ -176,6 +178,8 @@
   /* Стикер-число: прямой Montserrat 800, чёрный, со скруглённой белой обводкой (профиль, пины).
      Обводка – кольцо из 16 теней: -webkit-text-stroke рисует острые шипы на углах цифр. */
   --sticker-number-font: 800 27px/1 var(--font-ui);
+  --type-entry-sum: 800 17px/1 var(--font-ui);              /* „+6“ без обводки на плитке входа 72 × 88 (features/daily-tasks) */
+  --type-entry-timer: 700 13px/16px var(--font-ui);        /* отсчёт до новых заданий во входе 72 × 88 на маркете (features/daily-tasks) */
   --outline-number-3: 3px 0 0 #fff, 2.77px 1.15px 0 #fff, 2.12px 2.12px 0 #fff, 1.15px 2.77px 0 #fff,
     0 3px 0 #fff, -1.15px 2.77px 0 #fff, -2.12px 2.12px 0 #fff, -2.77px 1.15px 0 #fff,
     -3px 0 0 #fff, -2.77px -1.15px 0 #fff, -2.12px -2.12px 0 #fff, -1.15px -2.77px 0 #fff,
@@ -306,5 +310,6 @@
   --type-widget-city: 700 28px/32px var(--font-ui);      /* „москва“ в большом виджете */
   --type-widget-meta: 600 13px/16px var(--font-ui);      /* „2.3 км от тебя“, время и погода: роль строки погоды */
   --shadow-sticker-on-map: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));   /* 3D-стикер-кнопка на светлой карте */
+  --shadow-entry: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));            /* арт входа поверх сетки маркета: монеты не сливаются с упаковками */
   --shadow-sticker-hit: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));     /* прилетевший стикер – ближе к стеклу */
 }

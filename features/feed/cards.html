@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="dark">
+  <title>Blink – все карточки ленты</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/base.css">
+  <link rel="stylesheet" href="../../styles/icons.css">
+  <link rel="stylesheet" href="../../styles/components.css">
+  <link rel="stylesheet" href="../../styles/screens/map.css">
+  <link rel="stylesheet" href="../../styles/screens/friends.css">
+  <link rel="stylesheet" href="feed.css">
+  <link rel="stylesheet" href="real/real.css">
+  <link rel="stylesheet" href="real/cards.css">
+</head>
+<body class="cat-body">
+<!-- Каталог карточек ленты: каждый вид блока при всех входных данных и во всех формах в ленте.
+     Данные – люди стенда (real/cards.js), рисует real/real.js теми же функциями, что ленту -->
+<main class="feed feed--mag cat" id="screen-feed">
+  <div class="cat__scroll" id="scroll">
+    <header class="cat__head">
+      <h1 class="cat__title">все карточки ленты</h1>
+      <p class="cat__lead">каждый вид события при всех входных данных и во всех формах, в которых он встаёт в ленту. Ширина колонки – экран 390</p>
+    </header>
+    <div id="list"></div>
+  </div>
+</main>
+
+<script src="../../scripts/pin.js"></script>
+<script src="../tracks/data.js"></script>
+<script src="real/feed-rules.js"></script>
+<script src="real/cards.js"></script>
+<script src="real/real.js"></script>
+<script type="module" src="feed-ride.js"></script>
+</body>
+</html>
