@@ -21,7 +21,7 @@
 .real-img.is-broken { visibility: hidden; }
 
 /* внутри абсолютных сцен общий img { max-width: 100% } не нужен: размеры заданы явно */
-.real-gift__card img,
+
 .real-cell img,
 .real-shot img { max-width: none; }
 
@@ -210,7 +210,7 @@
   text-align: left;
 }
 
-.real-love__card--names { height: 320px; }
+
 
 .real-love__card::before {
   content: "";
@@ -221,26 +221,12 @@
   transform: scaleX(-1);
 }
 
-.real-love__a,
-.real-love__b {
-  position: absolute;
-  width: 128px;
-  height: 128px;
-  border-width: 4px;
-}
 
-.real-love__a { left: 86px; top: 24px; transform: rotate(-6deg); }
-.real-love__b { left: 198px; top: 44px; z-index: 1; transform: rotate(5deg); }
 
-.real-love__hero {
-  position: absolute;
-  left: var(--space-24);
-  top: var(--space-24);
-  width: 120px;
-  height: 120px;
-  border-width: 4px;
-  transform: rotate(-5deg);
-}
+
+
+
+
 
 .real-love__face {
   position: absolute;
@@ -289,106 +275,30 @@
   color: var(--color-text);
 }
 
-.real-love__names {
-  max-width: 100%;
-  margin-top: var(--space-4);
-  overflow: hidden;
-  font: var(--type-item-text);
-  color: var(--color-text);
-  opacity: 0.7;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
+
 
 
 /* ── Подарок: карточка 358 × 324 на gradients/95, предмет с лицом дарителя на фото получателя ── */
-.real-gift__card {
-  --press-scale: var(--press-scale-row);
-  position: relative;
-  isolation: isolate;
-  display: block;
-  width: 100%;
-  height: 324px;
-  overflow: hidden;
-  border-radius: var(--mag-radius);
-  background: var(--color-bg) url("../../../assets/gradients/95.webp") center / cover no-repeat;
-  text-align: left;
-}
 
-.real-gift__text {
-  position: absolute;
-  left: var(--space-28);
-  right: var(--space-28);
-  top: var(--space-28);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
 
-.real-gift__title {
-  overflow: hidden;
-  font: var(--type-section-title);
-  letter-spacing: var(--tracking-section);
-  color: var(--color-text);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 
-.real-gift__title .real-nick { max-width: 160px; }
 
-.real-gift__receiver {
-  position: absolute;
-  left: 166px;
-  top: 112px;
-  width: 148px;
-  height: 148px;
-  border-width: 4px;
-  transform: rotate(4deg);
-}
+
+
+
+
+
 
 /* ник получателя – плашка как в профиле (.feed-pf__chip) */
-.real-gift__chip {
-  position: absolute;
-  left: 240px;
-  top: 244px;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  max-width: 220px;
-  height: 32px;
-  padding: 0 var(--space-14);
-  border-radius: var(--radius-14);
-  background: var(--gradient-chip-light);
-  box-shadow: var(--shadow-chip);
-  color: var(--color-text-on-chip);
-  font: var(--type-username);
-  transform: translateX(-50%) rotate(-3deg);
-}
 
-.real-gift__chip .real-nick { max-width: 192px; }
 
-.real-gift__fly { position: absolute; left: 40px; top: 80px; z-index: 3; width: 166px; height: 132px; }
 
-.real-gift__item {
-  position: absolute;
-  left: 38px;
-  top: 4px;
-  width: 128px;
-  height: 128px;
-  object-fit: contain;
-  transform: rotate(-10deg);
-  filter: var(--shadow-sticker-hit);
-}
 
-.real-gift__giver {
-  position: absolute;
-  left: 14px;                                       /* бирка на левом крае предмета, а не рядом с ним */
-  top: 40px;
-  z-index: 1;
-  width: 64px;
-  height: 64px;
-  transform: rotate(-8deg);
-}
+
+
+
+
+
 
 
 @keyframes real-fly {
@@ -463,7 +373,7 @@
 }
 
 .real-cell__price img { width: 22px; height: 22px; }
-.real-cell__note { font: var(--type-label); -webkit-text-stroke: 0; }
+
 
 .real-show,
 .real-style,
@@ -559,28 +469,12 @@
 .real-buy > .mag-act { margin-top: var(--space-16); }
 
 /* половинки покупок */
-.real-half {
-  --press-scale: var(--press-scale-row);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  min-width: 0;
-  text-align: left;
-}
 
-.real-half__stage { position: relative; display: block; height: 244px; }
-.real-half__cell { position: absolute; left: 7px; top: 6px; width: 160px; height: 230px; }
 
-.real-half__face {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-  width: 48px;
-  height: 48px;
-  transform: rotate(6deg);
-}
+
+
+
+
 
 /* движение покупки: ячейка приземляется, свечение проявляется, лицо выскакивает, цена считает */
 .feed--motion .real-cell__art.is-knock,
@@ -853,8 +747,8 @@
   transform: scaleX(-1);
 }
 
-.real-tile__text { left: var(--space-14); right: var(--space-14); bottom: var(--space-14); }
-.real-tile__text .real-love__title { font: var(--type-banner-title); }
+
+
 
 /* появление сетки: плитки по порядку чтения; одно бесконечное движение – есть заезд, предметы не качаются */
 
@@ -989,54 +883,21 @@
 .real-tile--vip { background: var(--color-surface-card); }
 
 /* день рождения: 358 × 208 на gradients/08 – пятно слева за фото, справа тёмное под текст; без 3D-коробки */
-.real-bday__card {
-  position: relative;
-  isolation: isolate;
-  display: block;
-  width: 100%;
-  height: 208px;
-  overflow: hidden;
-  border-radius: var(--mag-radius);
-  background: var(--color-bg);
-  text-align: left;
-}
 
-.real-bday__card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url("../../../assets/gradients/08.webp") 0 0 / 150% auto no-repeat;   /* решение ui-designer, раунд 19 */
-}
 
-.real-bday__photo { position: absolute; left: 28px; top: 38px; width: 132px; height: 132px; border-width: 4px; transform: rotate(-5deg); }
-.real-bday__text {
-  position: absolute;
-  left: 188px;
-  right: var(--space-20);
-  top: 44px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.real-bday__text .mag__caps { margin: 0; color: var(--color-text); opacity: 0.7; }
-.real-bday__name {
-  max-width: 100%;
-  margin-top: var(--space-6);
-  overflow: hidden;
-  font: var(--type-season-title);
-  letter-spacing: -0.03em;
-  color: var(--color-text);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.real-bday__name .real-nick { display: inline; max-width: none; }
-.real-bday__act { margin-top: var(--space-14); }
+
+
+
+
+
+
+
+
 
 /* поездка: карточка стенда .mag-trip, заголовок в две строки и белая пилюля */
-.real-trip__title { max-width: 200px; margin-top: var(--space-8); font: var(--type-section-title); letter-spacing: var(--tracking-section); color: var(--color-text); }
-.real-trip__km { margin-top: var(--space-12); }
-.real-trip__pin--alone { left: 72%; bottom: 40%; }
+
+
+
 
 /* чат школы: без подложки, капс, одна строка заголовка, окно на две реплики */
 .real-chat__school { font: var(--type-item-text); color: var(--color-text-muted); }       /* название школы как пришло, без «чат школы…» */
@@ -1049,7 +910,7 @@
 .real-suggest { align-items: stretch; margin-left: 0; margin-right: 0; text-align: left; }
 .real-suggest__head { margin: 0 var(--gutter) var(--space-12); }
 .real-suggest .feed-carousel__track { display: flex; gap: var(--space-8); padding: 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
-.real-suggest__photo { border-radius: var(--radius-16); }
+
 
 @media (prefers-reduced-motion: reduce) {
   .real-img { transition: none; }
@@ -1064,11 +925,11 @@
 .real-visits .real-map__sub { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* поездка без модели города: расстояние крупным числом слева внизу, пин в правой трети */
-.real-trip__title--long { font: var(--type-banner-title); }   /* «лос-анджелес» – обе строки мельче, без переноса по слогам */
-.real-trip__title { hyphens: none; overflow-wrap: normal; }
-.real-trip__far { position: absolute; left: var(--space-24); bottom: var(--space-20); z-index: 2; }
-.real-trip__num { flex-wrap: wrap; row-gap: 0; }
-.real-trip--far .real-trip__pin--alone { left: 76%; bottom: 34%; }
+   /* «лос-анджелес» – обе строки мельче, без переноса по слогам */
+
+
+
+
 
 /* гости профиля: та же карточка, что у дружбы, но без градиента – тёмная, глаза-стикер за лицами */
 .real-guests__card::before { background-image: url("../../../assets/gradients/16.webp"); transform: rotate(180deg); }   /* яркое – вверх вправо под лица, под текстом тёмное */   /* свой градиент, не дружбы (92) */
@@ -1118,18 +979,18 @@
 .real-sg__all { justify-content: center; gap: var(--space-10); border: 0; color: var(--color-text); }
 
 /* поездка: фото человека крупно (104, наклон) и ник белой плашкой под ним; заголовок – город */
-.real-trip__who { position: absolute; left: 70%; bottom: 52px; z-index: 2; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
-.real-trip__who--far { bottom: 96px; }
-.real-trip__face { width: 104px; height: 104px; border-width: 4px; transform: rotate(5deg); }
-.real-trip__chip { margin-top: -10px; position: relative; max-width: 150px; padding: var(--space-4) var(--space-10); border-radius: var(--radius-14); background: var(--color-text); color: var(--color-text-on-light); font: var(--type-button-compact); transform: rotate(-3deg); }
-.real-trip__chip .real-nick { display: block; max-width: 130px; color: inherit; }
-.real-trip__title .real-line { white-space: nowrap; }
+
+
+
+
+
+
 
 /* обводка у маленьких лиц и пинов тоньше: 3 pt на 28–36 съедает фото */
 .feed .pin--36 { --pin-avatar-bottom: 2.4px; }
 .real-tile__face, .real-shot__face, .real-stack__face, .real-corner, .real-chat__face, .real-note__face, .real-solo__face { border-width: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  .real-trip__who { animation: none !important; }
+  
 }
 .real-buy__title .real-nick { overflow-wrap: anywhere; }   /* длинный ник без пробелов переносится, а не вылезает */
 
@@ -1139,8 +1000,8 @@
 .real-cell--map .real-cell__art { display: block; width: 100%; aspect-ratio: 1; max-height: none; object-fit: cover; border: 3px solid var(--color-text); border-radius: var(--radius-24); }
 .real-cell--map .real-cell__price { position: relative; inset: auto; }
 /* поездка с моделью города: фото не закрывает достопримечательность – стоит у её подножия слева, меньше */
-.real-trip__who:not(.real-trip__who--far) { left: 47%; bottom: 30px; }
-.real-trip__who:not(.real-trip__who--far) .real-trip__face { width: 80px; height: 80px; border-width: 3px; }
+
+
 
 /* ── Раунд 24 ─────────────────────────────────────────────────────────────────────────────── */
 /* чекин: время над именем, мельче места и всегда серое – непросмотренное его не красит */
@@ -1166,23 +1027,23 @@
 .real-num { display: inline-block; min-width: calc(var(--digits) * 1ch); font-variant-numeric: tabular-nums; }
 
 /* день рождения: подпись и имя ближе */
-.real-bday__text .mag__caps { line-height: 1; }
-.real-bday__name { margin-top: 0; }
+
+
 
 /* VIP: логотип ниже, под фото, а не на нём */
 .real-vip .real-buy__art { height: 262px; }
 .real-vip__stage { height: 262px; }
 .real-vip__logo { top: 186px; }
-.real-gift__title { white-space: normal; }
-.real-gift__title .real-line { display: block; }
+
+
 .real-map__card--visit .real-map__text { right: var(--space-20); }   /* пины подняты вверх – двум строкам вся ширина */
 
 /* поездка без модели: справа над фото пусто – длинному заголовку («в город лос-анджелес») отдаём ширину карточки */
-.real-trip--far .real-trip__title--long { max-width: none; }
+
 
 
 /* поездка без модели: справа над фото пусто – заголовок любой длины на всю ширину («рустам посетил» / «город городищи» не режем) */
-.real-trip--far .real-trip__title { max-width: none; }
+
 
 /* разгон: сцена – своя группа слоёв, число и имя всегда над пином; машина проезжает под цифрами, а не по ним */
 .real-ride .feed-ride,
@@ -1393,46 +1254,44 @@
 :is(.real-tile--pal, .real-tile--series.real-tile--s, .real-tile--trip.real-tile--s) .real-tile__say { color: var(--color-text); }
 
 /* пара S: лица 56 внахлёст слева сверху (второе на 40 правее и на 6 ниже), наклон −5° и +5° */
-.real-tile__duo { position: absolute; top: var(--space-12); width: 56px; height: 56px; }
-.real-tile__duo--a { left: var(--space-12); transform: rotate(-5deg); }
-.real-tile__duo--b { left: calc(var(--space-12) + 40px); top: calc(var(--space-12) + var(--space-6)); z-index: 1; transform: rotate(5deg); }
+
+
+
 
 /* серия: герой и ряд новых друзей внахлёст, «+N» – белый сквиркл */
-.real-tile__row { position: absolute; left: var(--space-12); top: var(--space-12); z-index: 2; display: flex; align-items: flex-start; }
-.real-tile__lead { position: relative; z-index: 1; width: 56px; height: 56px; transform: rotate(-5deg); }
-.real-tile--w .real-tile__row { left: var(--space-16); top: var(--space-14); }
-.real-tile--w .real-tile__lead { width: 72px; height: 72px; }
-.real-tile__minis,
-.real-tile__mids { display: flex; align-items: center; margin-left: calc(-1 * var(--space-10)); border: 0; background: none; }
-.real-tile__minis { margin-top: var(--space-20); }
-.real-tile__mids { margin-top: var(--space-10); }
-.real-tile__mini { width: 36px; height: 36px; border-width: 2px; }
-.real-tile__mid { width: 52px; height: 52px; }
-.real-tile__minis > * + *,
-.real-tile__mids > * + * { margin-left: calc(-1 * var(--space-10)); }
-.real-tile__mini.real-tile__more { width: 36px; height: 36px; font: var(--type-button-compact); }
-.real-tile__mid.real-tile__more { width: 52px; height: 52px; font: var(--type-banner-title); border: 0; }
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* встреча плиткой: та же ночная карта, пины 36 и 20; в S – два пина и «+N» */
 .real-tile--meet .real-shot__text { z-index: 3; }
 .real-tile--meet .mag__caps { color: var(--color-text); opacity: 0.7; }
 .real-tile__title { max-width: 100%; font: var(--type-banner-title); color: var(--color-text); }
-.real-tile__more--map { position: absolute; left: calc(62% + var(--space-24)); top: calc(42% - var(--space-24)); z-index: 3; width: 28px; height: 28px; font: var(--type-button-compact); }
+
 .real-tile--meet.real-tile--w .real-shot__text { left: var(--space-20); right: 34%; bottom: var(--space-16); }   /* пины слева внизу не стоят: тексту – две трети полки */
 
 /* поездка T: gradients/11, заголовок сверху, фото 88 справа, число внизу; S – лицо 32 и «1421 км» на месте цены */
 .real-tile--trip.real-tile--t { background: var(--color-bg) url("../../../assets/gradients/11.webp") center / cover no-repeat; }
-.real-tile__text--top { position: absolute; top: var(--space-14); bottom: auto; z-index: 2; }
+
 /* «рустам посетил» – одна строка; город – до двух строк, длинное слово не рвём, многоточие в конце */
-.real-tile__text--top .real-line { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.real-tile__text--top .real-line + .real-line { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.real-tile__traveler { position: absolute; right: var(--space-16); top: 96px; z-index: 1; width: 88px; height: 88px; transform: rotate(5deg); }
-.real-tile__speed--km { flex-wrap: wrap; row-gap: 0; }
-.real-tile__km small { font: inherit; font-size: 0.75em; }
-.real-tile__km { -webkit-text-stroke: 0; }
+
+
+
+
+
+
 
 @media (prefers-reduced-motion: reduce) {
-  .real-tile__duo, .real-tile__lead, .real-tile__traveler { animation: none !important; }
+  
 }
 /* в колонке 175 «маша посетила» 18-м кеглем не влезает – заголовок поездки T на ступень мельче, как имя друга */
 .real-tile--trip .real-tile__title { font: var(--type-friend-name); }
@@ -1469,12 +1328,12 @@
 .real-tile__say--two .real-line .real-nick { display: inline; max-width: none; }
 
 /* полка дружбы: лица рядом слева, под ними две строки */
-.real-tile__cap { position: absolute; left: var(--space-16); right: var(--space-16); bottom: var(--space-14); z-index: 2; font: var(--type-banner-title); color: var(--color-text); }
-.real-tile__cap .real-nick { display: inline; max-width: none; }
-.real-tile__head { flex: none; width: 56px; height: 56px; }
-.real-tile__head + .real-tile__head { margin-left: calc(-1 * var(--space-10)); }
-.real-tile--few .real-tile__head { width: 72px; height: 72px; }                       /* двое-трое – крупнее: полка не пустует */
-.real-tile__more.real-tile__head { font: var(--type-banner-title); }
+
+
+
+
+                       /* двое-трое – крупнее: полка не пустует */
+
 
 /* разгон S: скорость – на пине, внизу только подпись и имя */
 .real-tile--s .real-tile__ride .mag__caps { margin: 0; color: var(--color-text); opacity: 0.7; }
@@ -1487,18 +1346,110 @@
    Карточка не появляется: подложка, фон, карта, фото и текст стоят на месте с первого кадра.
    Двигаются только люди (лица и пины) и подаренная наклейка – то, о ком и о чём событие.
    До появления эти детали уже скрыты (:not(.is-in)), поэтому ничего не гаснет на глазах. */
-.feed--motion [data-io]:not(.is-in) :is(.real-pop, .real-pin .pin, .mag-meet__pin .pin, .real-gift__fly, .real-gift__chip) { opacity: 0; }
+.feed--motion [data-io]:not(.is-in) :is(.real-pop, .real-pin .pin, .mag-meet__pin .pin) { opacity: 0; }
 
 /* общие появления журнала из feed.css (заголовок, подпись гекса, записка, башня) здесь выключены: текст и фон не двигаются */
 .feed--motion .is-in :is(.mag__mid, .hex-card__caption, .mag-note--a, .mag-trip__land) { animation: none; }
 
 .feed--motion .is-in .real-pop { animation: real-pop 0.36s var(--ease-spring) calc(var(--i, 0) * 0.06s) backwards; }
 .feed--motion .is-in :is(.real-pin, .mag-meet__pin) .pin { animation: mag-pin var(--duration-screen) var(--ease-spring) calc(var(--i, 0) * 0.06s) backwards; }
-.feed--motion .is-in .real-gift__fly { animation: real-fly 0.6s var(--ease-spring) backwards; }
-.feed--motion .is-in .real-gift__receiver { animation: real-take var(--duration-screen) var(--ease-emphasized) 0.5s; }
-.feed--motion .is-in .real-gift__chip { animation: real-chip-in 0.45s var(--ease-spring) 0.6s backwards; }
+
+
+
 
 /* scale – отдельным свойством: наклон лица держит transform, его не трогаем */
 @keyframes real-pop {
   from { opacity: 0; scale: 0.7; }
+}
+
+/* ── Карточки-открытки (раунд 37, art.js): поездка, день рождения, подарок, дружба ──────────
+   Координаты – pt холста 390 из макета «Карточки ленты · 29». --u – одна такая единица: карточка масштабируется целиком.
+   Палитра макета – только здесь, в системные токены не выносим */
+.art {
+  --art-dark: #111111;
+  --art-gray: #242424;
+  --art-press: rgb(255 255 255 / 0.28);
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--w0) / var(--h0);
+  padding: 0;
+  border: 0;
+  background: var(--art-dark);
+  overflow: hidden;
+  container-type: inline-size;
+  isolation: isolate;
+  text-align: left;
+}
+.art { border-radius: var(--radius-24); }
+.art--bday { background: #ffe421; }
+.art--trip { background: #6f97cf; }
+.art.real-tile { grid-area: var(--area); height: 100%; aspect-ratio: auto; }
+.art.real-tile::before { content: none; }
+.art__in { --u: calc(100cqw / var(--w0)); position: absolute; inset: 0; display: block; }
+.art__bg, .art__over { position: absolute; inset: 0; width: 100%; height: 100%; }
+.art__over { overflow: visible; pointer-events: none; }
+.art__route { fill: none; stroke: rgb(0 0 0 / 0.66); stroke-width: 1.6; stroke-dasharray: 5 5; }
+
+.art__img, .art__face, .art__cut, .art__tag {
+  position: absolute;
+  left: calc((var(--x) - var(--w) / 2) * var(--u));
+  top: calc((var(--y) - var(--w) / 2) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--w) * var(--u));
+  max-width: none;
+  transform: rotate(var(--r, 0deg));
+}
+.art__img { object-fit: contain; filter: drop-shadow(0 calc(var(--sh, 0) * 0.45 * var(--u)) calc(var(--sh, 0) * var(--u) / 2) rgb(0 0 0 / 0.47)); }
+.art__img:not([style*="--sh"]) { filter: none; }
+.art__img.art__fly { filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.4)); }
+
+.art__face { border-radius: 38%; background: var(--color-text); box-shadow: 0 1.6px 4.8px rgb(0 0 0 / 0.4); }
+.art__photo { position: absolute; inset: calc(var(--b) * var(--u)); border-radius: calc((var(--w) * 0.38 - var(--b)) * var(--u)); background: var(--art-gray); overflow: hidden; }
+.art__photo .real-img { position: absolute; inset: calc(var(--b) * var(--u) * -1); width: calc(var(--w) * var(--u)); height: calc(var(--w) * var(--u)); max-width: none; object-fit: cover; }
+.art .real-img { background: none; }
+/* фото загрузилось – тёмную подложку убираем, иначе по повёрнутому краю видна тонкая линия */
+.art__photo:has(.is-loaded), .art__stamp:has(.is-loaded) { background: none; }
+/* нет фото – буква */
+.art__face::after, .art__stamp::before { content: attr(data-l); position: absolute; inset: 0; display: grid; place-items: center; font: 800 calc(var(--w) * 0.5 * var(--u)) / 1 var(--font-ui); letter-spacing: -0.016em; color: var(--color-text); }
+.art__face:has(.is-loaded)::after, .art__stamp:has(.is-loaded)::before { content: none; }
+
+.art__tag { height: calc(var(--h) * var(--u)); top: calc((var(--y) - var(--h) / 2) * var(--u)); border-radius: calc(var(--rad) * var(--u)); background: var(--color-bg); }
+.art__tag--light { background: var(--color-text); }
+.art__spin { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: 0; height: 0; transform: rotate(var(--r, 0deg)); }
+.art__spin .art__t { --in: 0; }
+
+/* строка: базовая линия на 0.31 кегля ниже y; у Montserrat при line-height 1.3 это 0.6985 кегля от верха */
+.art__t {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc((var(--y) - var(--s) * 0.6985) * var(--u));
+  font: 800 calc(var(--s) * var(--u)) / 1.3 var(--font-ui);
+  letter-spacing: calc(var(--tr, -0.016) * 1em);
+  white-space: nowrap;
+  color: var(--color-text);
+  transform-origin: 0 53.73%;
+  transform: skewX(var(--sk, 0deg)) scaleX(var(--k, 1));
+}
+.art__t--mid { transform-origin: 50% 53.73%; transform: translateX(-50%) skewX(var(--sk, 0deg)) scaleX(var(--k, 1)); }
+.art__t--700 { font-weight: 700; }
+.art__t--900 { font-weight: 900; }
+.art__t--black { color: var(--color-bg); }
+
+.art__fade { position: absolute; inset: calc(var(--from) * var(--u)) 0 0; background: linear-gradient(to bottom, transparent, var(--color-bg) calc((var(--to) - var(--from)) * var(--u))); opacity: var(--power); }
+.art__stamp { --w: 70; position: absolute; left: calc(37 * var(--u)); top: calc(191 * var(--u)); width: calc(78 * var(--u)); height: calc(79 * var(--u)); background: var(--art-gray); overflow: hidden; transform-origin: calc(39 * var(--u)) calc(40 * var(--u)); transform: rotate(-10deg); }
+.art__stamp .real-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* нажатие: светлая заливка на зоне, сама карточка на месте */
+.art__zone { position: absolute; z-index: 1; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); padding: 0; border: 0; background: none; border-radius: 28%; }
+.art__zone:active { background: var(--art-press); }
+.art--tap::after { content: ""; position: absolute; inset: 0; background: var(--art-press); opacity: 0; pointer-events: none; }
+.art--tap:active::after { opacity: 1; }
+
+/* движется только подаренный предмет */
+.feed--motion [data-io]:not(.is-in) .art__fly { opacity: 0; }
+.feed--motion .is-in .art__fly { animation: art-land 0.7s var(--ease-emphasized) backwards; }
+@keyframes art-land {
+  from { transform: translate(-23%, 12%) rotate(-17deg) scale(0.5); }
+  70% { transform: rotate(10deg) scale(1.09); }
 }
